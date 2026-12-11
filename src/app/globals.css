@@ -1,0 +1,25 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: #F4F7F5;
+    color: #0F172A;
+    font-family: var(--font-instrument-sans), system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.urdu-text {
+  font-family: var(--font-noto-urdu), 'Noto Nastaliq Urdu', Tahoma, sans-serif;
+  line-height: 2.1;
+}
