@@ -1863,6 +1863,8 @@
 
     if (reducedMotion) {
       // Static end state for reduced motion
+      const finalLayout = getHeadlineLayoutAtStep(HEADLINE_TEXT.length);
+      heroWordsEl.style.transform = `translate3d(${finalLayout.wordLeft}px, -50%, 0)`;
       for (let i = 0; i < 6; i++) {
         const [x, y, rot, sc, op] = poseFan(i);
         cardEls[i].style.opacity = String(op);

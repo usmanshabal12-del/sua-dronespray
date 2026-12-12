@@ -9,6 +9,14 @@ const nextConfig = {
       },
     ],
   },
+  async rewrites() {
+    return [
+      {
+        source: '/tidewell',
+        destination: '/tidewell/index.html',
+      },
+    ];
+  },
 };
 
 export default nextConfig;
