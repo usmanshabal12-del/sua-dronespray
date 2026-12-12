@@ -28,6 +28,7 @@ import {
 import { AppShell } from '@/components/AppShell';
 import { DashboardSkeleton } from '@/components/Skeletons';
 import { EmptyState } from '@/components/EmptyState';
+import { FadeUp, StaggerContainer, StaggerItem } from '@/components/MotionPrimitives';
 import { useAuth } from '@/components/AuthProvider';
 import { useLanguage } from '@/context/LanguageContext';
 
@@ -179,107 +180,118 @@ export default function DashboardPage() {
       ) : !stats ? null : (
         <>
           {/* 4 KPI Cards */}
-          <section
+          <StaggerContainer
+            stagger={0.08}
+            delayChildren={0.03}
             dir={isUrdu ? 'rtl' : 'ltr'}
             aria-label="Key Performance Metrics"
             className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-gutter-md items-stretch"
           >
             {/* KPI 1: Total Acres Covered */}
-            <article className="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-lg shadow-card flex flex-col justify-between gap-gutter-md">
-              <header className="flex items-center justify-between gap-2">
-                <h2 className="font-label text-label-lg text-light-on-surface-variant">
-                  {isUrdu ? 'کل اسپرے شدہ رقبہ' : 'Total Acres Covered'}
-                </h2>
-                <span className="w-10 h-10 rounded-md bg-light-primary-container text-forest-green flex items-center justify-center shrink-0">
-                  <Sprout className="w-5 h-5" aria-hidden="true" />
-                </span>
-              </header>
-              <div className="flex flex-col gap-1">
-                <p className="font-headline text-headline-lg text-light-on-surface tabular-nums">
-                  {stats.kpis.totalAcresCovered.toLocaleString()} {isUrdu ? 'ایکڑ' : 'ac'}
-                </p>
-                <span className="font-body text-body-md text-light-on-surface-variant">
-                  {isUrdu
-                    ? `${stats.kpis.totalFields} رجسٹرڈ کھیتوں میں`
-                    : `Across ${stats.kpis.totalFields} registered field${stats.kpis.totalFields === 1 ? '' : 's'}`}
-                </span>
-              </div>
-            </article>
-
-            {/* KPI 2: Drone Sorties Logged */}
-            <article className="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-lg shadow-card flex flex-col justify-between gap-gutter-md">
-              <header className="flex items-center justify-between gap-2">
-                <h2 className="font-label text-label-lg text-light-on-surface-variant">
-                  {isUrdu ? 'ڈرون پروازیں (Sorties)' : 'Drone Sorties Logged'}
-                </h2>
-                <span className="w-10 h-10 rounded-md bg-light-surface-container text-slate-dark flex items-center justify-center shrink-0">
-                  <Send className="w-5 h-5" aria-hidden="true" />
-                </span>
-              </header>
-              <div className="flex flex-col gap-1">
-                <p className="font-headline text-headline-lg text-light-on-surface tabular-nums">
-                  {stats.kpis.droneSortiesLogged} {isUrdu ? 'پروازیں' : 'flights'}
-                </p>
-                <span className="font-body text-body-md text-light-on-surface-variant">
-                  {isUrdu
-                    ? `${stats.kpis.totalMissions} کل اسپرے پلان`
-                    : `${stats.kpis.totalMissions} total spray plan${stats.kpis.totalMissions === 1 ? '' : 's'}`}
-                </span>
-              </div>
-            </article>
-
-            {/* KPI 3: Bad-Weather Sprays Avoided */}
-            <article className="bg-slate-dark text-on-slate-dark rounded-lg p-gutter-lg shadow-card flex flex-col justify-between gap-gutter-md">
-              <header className="flex items-center justify-between gap-2">
-                <h2 className="font-label text-label-lg text-dark-on-surface-variant">
-                  {isUrdu ? 'خراب موسم میں روکے گئے اسپرے' : 'Bad-Weather Sprays Avoided'}
-                </h2>
-                <span className="w-10 h-10 rounded-md bg-slate-surface text-dark-primary flex items-center justify-center shrink-0">
-                  <ShieldCheck className="w-5 h-5" aria-hidden="true" />
-                </span>
-              </header>
-              <div className="flex flex-col gap-1">
-                <p className="font-headline text-headline-lg text-on-slate-dark tabular-nums">
-                  {stats.kpis.badWeatherAvoided} {isUrdu ? 'ہولڈز' : 'holds'}
-                </p>
-                <div className="flex items-center gap-2 flex-wrap">
-                  <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-dark-primary-container text-dark-on-primary-container font-mono text-label-sm tabular-nums">
-                    ~PKR {stats.kpis.estimatedSavingsPkr.toLocaleString()}
+            <StaggerItem className="h-full">
+              <article className="h-full bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-lg shadow-card flex flex-col justify-between gap-gutter-md">
+                <header className="flex items-center justify-between gap-2">
+                  <h2 className="font-label text-label-lg text-light-on-surface-variant">
+                    {isUrdu ? 'کل اسپرے شدہ رقبہ' : 'Total Acres Covered'}
+                  </h2>
+                  <span className="w-10 h-10 rounded-md bg-light-primary-container text-forest-green flex items-center justify-center shrink-0">
+                    <Sprout className="w-5 h-5" aria-hidden="true" />
                   </span>
-                  <span className="font-body text-label-sm text-dark-on-surface-variant">
-                    {isUrdu ? 'دوا اور اخراجات کی بچت' : 'drift & wash-off saved'}
+                </header>
+                <div className="flex flex-col gap-1">
+                  <p className="font-headline text-headline-lg text-light-on-surface tabular-nums">
+                    {stats.kpis.totalAcresCovered.toLocaleString()} {isUrdu ? 'ایکڑ' : 'ac'}
+                  </p>
+                  <span className="font-body text-body-md text-light-on-surface-variant">
+                    {isUrdu
+                      ? `${stats.kpis.totalFields} رجسٹرڈ کھیتوں میں`
+                      : `Across ${stats.kpis.totalFields} registered field${stats.kpis.totalFields === 1 ? '' : 's'}`}
                   </span>
                 </div>
-              </div>
-            </article>
+              </article>
+            </StaggerItem>
+
+            {/* KPI 2: Drone Sorties Logged */}
+            <StaggerItem className="h-full">
+              <article className="h-full bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-lg shadow-card flex flex-col justify-between gap-gutter-md">
+                <header className="flex items-center justify-between gap-2">
+                  <h2 className="font-label text-label-lg text-light-on-surface-variant">
+                    {isUrdu ? 'ڈرون پروازیں (Sorties)' : 'Drone Sorties Logged'}
+                  </h2>
+                  <span className="w-10 h-10 rounded-md bg-light-surface-container text-slate-dark flex items-center justify-center shrink-0">
+                    <Send className="w-5 h-5" aria-hidden="true" />
+                  </span>
+                </header>
+                <div className="flex flex-col gap-1">
+                  <p className="font-headline text-headline-lg text-light-on-surface tabular-nums">
+                    {stats.kpis.droneSortiesLogged} {isUrdu ? 'پروازیں' : 'flights'}
+                  </p>
+                  <span className="font-body text-body-md text-light-on-surface-variant">
+                    {isUrdu
+                      ? `${stats.kpis.totalMissions} کل اسپرے پلان`
+                      : `${stats.kpis.totalMissions} total spray plan${stats.kpis.totalMissions === 1 ? '' : 's'}`}
+                  </span>
+                </div>
+              </article>
+            </StaggerItem>
+
+            {/* KPI 3: Bad-Weather Sprays Avoided */}
+            <StaggerItem className="h-full">
+              <article className="h-full bg-slate-dark text-on-slate-dark rounded-lg p-gutter-lg shadow-card flex flex-col justify-between gap-gutter-md">
+                <header className="flex items-center justify-between gap-2">
+                  <h2 className="font-label text-label-lg text-dark-on-surface-variant">
+                    {isUrdu ? 'خراب موسم میں روکے گئے اسپرے' : 'Bad-Weather Sprays Avoided'}
+                  </h2>
+                  <span className="w-10 h-10 rounded-md bg-slate-surface text-dark-primary flex items-center justify-center shrink-0">
+                    <ShieldCheck className="w-5 h-5" aria-hidden="true" />
+                  </span>
+                </header>
+                <div className="flex flex-col gap-1">
+                  <p className="font-headline text-headline-lg text-on-slate-dark tabular-nums">
+                    {stats.kpis.badWeatherAvoided} {isUrdu ? 'ہولڈز' : 'holds'}
+                  </p>
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-dark-primary-container text-dark-on-primary-container font-mono text-label-sm tabular-nums">
+                      ~PKR {stats.kpis.estimatedSavingsPkr.toLocaleString()}
+                    </span>
+                    <span className="font-body text-label-sm text-dark-on-surface-variant">
+                      {isUrdu ? 'دوا اور اخراجات کی بچت' : 'drift & wash-off saved'}
+                    </span>
+                  </div>
+                </div>
+              </article>
+            </StaggerItem>
 
             {/* KPI 4: Total Crop Scans */}
-            <article className="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-lg shadow-card flex flex-col justify-between gap-gutter-md">
-              <header className="flex items-center justify-between gap-2">
-                <h2 className="font-label text-label-lg text-light-on-surface-variant">
-                  {isUrdu ? 'کل فصل اسکینز' : 'Total Crop Scans'}
-                </h2>
-                <span className="w-10 h-10 rounded-md bg-light-primary-container text-forest-green flex items-center justify-center shrink-0">
-                  <ScanLine className="w-5 h-5" aria-hidden="true" />
-                </span>
-              </header>
-              <div className="flex flex-col gap-1">
-                <p className="font-headline text-headline-lg text-light-on-surface tabular-nums">
-                  {stats.kpis.totalScans} {isUrdu ? 'اسکینز' : 'scans'}
-                </p>
-                <span className="font-body text-body-md text-light-on-surface-variant tabular-nums">
-                  {stats.kpis.accuracyRate !== null
-                    ? isUrdu
-                      ? `${stats.kpis.accuracyRate}% تصدیق شدہ درستگی`
-                      : `${stats.kpis.accuracyRate}% verified pilot accuracy`
-                    : 'Gemini 3.5 Flash Lite Vision'}
-                </span>
-              </div>
-            </article>
-          </section>
+            <StaggerItem className="h-full">
+              <article className="h-full bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-lg shadow-card flex flex-col justify-between gap-gutter-md">
+                <header className="flex items-center justify-between gap-2">
+                  <h2 className="font-label text-label-lg text-light-on-surface-variant">
+                    {isUrdu ? 'کل فصل اسکینز' : 'Total Crop Scans'}
+                  </h2>
+                  <span className="w-10 h-10 rounded-md bg-light-primary-container text-forest-green flex items-center justify-center shrink-0">
+                    <ScanLine className="w-5 h-5" aria-hidden="true" />
+                  </span>
+                </header>
+                <div className="flex flex-col gap-1">
+                  <p className="font-headline text-headline-lg text-light-on-surface tabular-nums">
+                    {stats.kpis.totalScans} {isUrdu ? 'اسکینز' : 'scans'}
+                  </p>
+                  <span className="font-body text-body-md text-light-on-surface-variant tabular-nums">
+                    {stats.kpis.accuracyRate !== null
+                      ? isUrdu
+                        ? `${stats.kpis.accuracyRate}% تصدیق شدہ درستگی`
+                        : `${stats.kpis.accuracyRate}% verified pilot accuracy`
+                      : 'Gemini 3.5 Flash Lite Vision'}
+                  </span>
+                </div>
+              </article>
+            </StaggerItem>
+          </StaggerContainer>
 
           {/* Interactive Recharts Grid */}
-          <section
+          <FadeUp
+            delay={0.14}
             aria-label="Spray Analytics Charts"
             className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-md items-stretch"
           >
@@ -448,10 +460,13 @@ export default function DashboardPage() {
                 </Link>
               </footer>
             </article>
-          </section>
+          </FadeUp>
 
           {/* Recent Drone Sorties Table */}
-          <section className="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-lg shadow-card flex flex-col gap-gutter-md">
+          <FadeUp
+            delay={0.22}
+            className="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-lg shadow-card flex flex-col gap-gutter-md"
+          >
             <div
               dir={isUrdu ? 'rtl' : 'ltr'}
               className="flex items-center justify-between gap-2"
@@ -527,7 +542,7 @@ export default function DashboardPage() {
                 </table>
               </div>
             )}
-          </section>
+          </FadeUp>
         </>
       )}
     </AppShell>

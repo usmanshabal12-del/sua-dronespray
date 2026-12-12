@@ -14,7 +14,9 @@ import {
   RotateCcw,
   ShieldAlert,
 } from 'lucide-react';
+import { AnimatePresence } from 'framer-motion';
 import { AppShell } from '@/components/AppShell';
+import { FadeUp, ScanOverlay } from '@/components/MotionPrimitives';
 import { useAuth } from '@/components/AuthProvider';
 import { useLanguage, getFallbackUrduScanAdvice } from '@/context/LanguageContext';
 import { CROP_TYPES } from '@/lib/constants';
@@ -325,9 +327,17 @@ export default function CropScannerPage() {
                   alt="Compressed crop leaf sample preview"
                   className="w-full h-60 object-cover"
                 />
+                <AnimatePresence>
+                  {analyzing && (
+                    <ScanOverlay
+                      active={analyzing}
+                      label={isUrdu ? 'جیمنی AI اسکیننگ...' : 'GEMINI AI SCANNING...'}
+                    />
+                  )}
+                </AnimatePresence>
                 <div
                   dir="ltr"
-                  className="absolute top-3 left-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-dark/90 text-white font-mono text-label-sm tabular-nums"
+                  className="absolute top-3 left-3 z-30 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-dark/90 text-white font-mono text-label-sm tabular-nums"
                 >
                   <span className="w-2 h-2 rounded-full bg-dark-primary" />
                   <span>
@@ -427,7 +437,7 @@ export default function CropScannerPage() {
               </div>
             </div>
           ) : (
-            <>
+            <FadeUp key={scanResult._id || 'scan-result'} className="flex flex-col gap-gutter-md">
               {/* Low Confidence Prompt (< 0.60) */}
               {isLowConfidence && (
                 <div className="rounded-xl bg-warning-container text-on-warning-container border-2 border-warning p-gutter-md flex items-start gap-3">
@@ -565,7 +575,7 @@ export default function CropScannerPage() {
                   </Link>
                 </div>
               </article>
-            </>
+            </FadeUp>
           )}
         </section>
       </div>

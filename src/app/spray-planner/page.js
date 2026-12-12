@@ -22,9 +22,11 @@ import {
   Phone,
   X,
 } from 'lucide-react';
+import { AnimatePresence, motion } from 'framer-motion';
 import { AppShell } from '@/components/AppShell';
 import { EmptyState } from '@/components/EmptyState';
 import { LanguageToggle } from '@/components/LanguageToggle';
+import { FadeUp } from '@/components/MotionPrimitives';
 import { useAuth } from '@/components/AuthProvider';
 import {
   useLanguage,
@@ -231,6 +233,8 @@ function SprayPlannerInner() {
     if (mission.decision === 'GO') {
       return {
         bg: 'bg-forest-green text-on-forest-green',
+        pulseRing: 'border-2 border-emerald-300/80 ring-4 ring-emerald-400/25',
+        pulseDot: 'bg-emerald-300',
         Icon: CheckCircle2,
         eyebrow: isUrdu ? 'موسم کی منظوری' : 'FLIGHT WEATHER CLEARANCE',
         headline: isUrdu ? 'GO — اسپرے کے لیے محفوظ' : 'GO — SAFE TO SPRAY',
@@ -239,6 +243,8 @@ function SprayPlannerInner() {
     if (mission.decision === 'WAIT') {
       return {
         bg: 'bg-warning text-on-warning',
+        pulseRing: 'border-2 border-amber-200/80 ring-4 ring-amber-300/25',
+        pulseDot: 'bg-amber-200',
         Icon: Clock,
         eyebrow: isUrdu ? 'احتیاط — ہوا / موسم کا انتباہ' : 'CAUTION — MARGINAL WINDOW',
         headline: isUrdu ? 'WAIT — بہتر وقت کا انتظار کریں' : 'WAIT — HOLD FOR SAFER WINDOW',
@@ -246,6 +252,8 @@ function SprayPlannerInner() {
     }
     return {
       bg: 'bg-light-error text-light-on-error',
+      pulseRing: 'border-2 border-rose-200/80 ring-4 ring-rose-300/25',
+      pulseDot: 'bg-rose-200',
       Icon: XCircle,
       eyebrow: isUrdu ? 'پرواز روک دی گئی ہے' : 'FLIGHT HOLD ACTIVE',
       headline: isUrdu ? 'NO-GO — بارش یا تیز ہوا کا خطرہ' : 'NO-GO — DO NOT SPRAY',
@@ -562,18 +570,37 @@ function SprayPlannerInner() {
 
           {/* AI Result Card */}
           {mission && decisionConfig && (
-            <div className="flex flex-col gap-gutter-lg" dir={isUrdu ? 'rtl' : 'ltr'}>
-              {/* Prominent GO / WAIT / NO-GO Banner */}
+            <FadeUp
+              key={mission._id || 'spray-result'}
+              className="flex flex-col gap-gutter-lg"
+              dir={isUrdu ? 'rtl' : 'ltr'}
+            >
+              {/* Prominent GO / WAIT / NO-GO Banner with subtle pulsing status border & badge */}
               <section
-                className={`${decisionConfig.bg} rounded-xl p-gutter-lg flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md shadow-card`}
+                className={`relative overflow-hidden ${decisionConfig.bg} ${decisionConfig.pulseRing} rounded-xl p-gutter-lg flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md shadow-card`}
               >
-                <div className="flex items-center gap-gutter-md">
+                <motion.div
+                  aria-hidden="true"
+                  animate={{ opacity: [0.25, 0.75, 0.25] }}
+                  transition={{ duration: 2.6, repeat: Infinity, ease: 'easeInOut' }}
+                  style={{ willChange: 'opacity' }}
+                  className="pointer-events-none absolute inset-0 rounded-xl border-2 border-white/60"
+                />
+                <div className="relative flex items-center gap-gutter-md">
                   <div className="w-14 h-14 rounded-lg bg-white/20 flex items-center justify-center shrink-0">
                     <decisionConfig.Icon className="w-8 h-8" aria-hidden="true" />
                   </div>
                   <div className="flex flex-col gap-1.5">
-                    <span className="font-label text-label-sm opacity-90">
-                      {decisionConfig.eyebrow}
+                    <span className="inline-flex items-center gap-2 font-label text-label-sm opacity-95">
+                      <span className="relative flex h-2.5 w-2.5">
+                        <span
+                          className={`animate-ping absolute inline-flex h-full w-full rounded-full ${decisionConfig.pulseDot} opacity-75`}
+                        />
+                        <span
+                          className={`relative inline-flex rounded-full h-2.5 w-2.5 ${decisionConfig.pulseDot}`}
+                        />
+                      </span>
+                      <span>{decisionConfig.eyebrow}</span>
                     </span>
                     <h2 className="font-headline text-headline-md sm:text-headline-lg">
                       {decisionConfig.headline}
@@ -813,23 +840,33 @@ function SprayPlannerInner() {
                   </div>
                 </article>
               </div>
-            </div>
+            </FadeUp>
           )}
         </>
       )}
 
       {/* Drone Spray Service Booking Modal */}
-      {bookingOpen && (
-        <div
-          className="fixed inset-0 z-50 bg-slate-dark/70 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="booking-modal-title"
-        >
-          <div
-            dir={isUrdu ? 'rtl' : 'ltr'}
-            className="w-full max-w-lg rounded-xl bg-light-surface-container-lowest border border-light-outline-variant shadow-xl overflow-hidden my-auto"
+      <AnimatePresence>
+        {bookingOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            className="fixed inset-0 z-50 bg-slate-dark/70 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="booking-modal-title"
           >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.96, y: 14 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.96, y: 10 }}
+              transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+              style={{ willChange: 'transform, opacity' }}
+              dir={isUrdu ? 'rtl' : 'ltr'}
+              className="w-full max-w-lg rounded-xl bg-light-surface-container-lowest border border-light-outline-variant shadow-xl overflow-hidden my-auto"
+            >
             <div className="bg-slate-dark text-white px-5 py-4 flex items-center justify-between gap-3">
               <div className="flex items-center gap-2.5">
                 <CalendarCheck className="w-5 h-5 text-dark-primary shrink-0" aria-hidden="true" />
@@ -1027,9 +1064,10 @@ function SprayPlannerInner() {
                 </button>
               </div>
             </form>
-          </div>
-        </div>
-      )}
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </AppShell>
   );
 }
