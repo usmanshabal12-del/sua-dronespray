@@ -1,8 +1,6 @@
 'use client';
 
 import Link from 'next/link';
-import { useState } from 'react';
-import { useRouter } from 'next/navigation';
 import {
   Activity,
   Wind,
@@ -10,11 +8,9 @@ import {
   ArrowRight,
   CheckCircle2,
   ShieldCheck,
-  Sparkles,
-  Loader2,
+  Lock,
   LogIn,
   UserPlus,
-  PlayCircle,
 } from 'lucide-react';
 import { useAuth } from '@/components/AuthProvider';
 import { useLanguage } from '@/context/LanguageContext';
@@ -22,43 +18,8 @@ import { LanguageToggle } from '@/components/LanguageToggle';
 import { DisclaimerBanner } from '@/components/DisclaimerBanner';
 
 export default function LandingPage() {
-  const router = useRouter();
-  const { user, refreshAuth } = useAuth();
+  const { user } = useAuth();
   const { isUrdu } = useLanguage();
-  const [demoLoading, setDemoLoading] = useState(false);
-  const [demoError, setDemoError] = useState('');
-
-  async function handleStartDemo() {
-    setDemoError('');
-    setDemoLoading(true);
-    try {
-      const seedRes = await fetch('/api/seed', { method: 'POST' });
-      const seedData = await seedRes.json();
-      if (!seedRes.ok) {
-        throw new Error(seedData.error || 'Could not seed demo account');
-      }
-
-      const loginRes = await fetch('/api/auth/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          email: 'evaluator@sua.pk',
-          password: 'Test1234!',
-        }),
-      });
-      const loginData = await loginRes.json();
-      if (!loginRes.ok) {
-        throw new Error(loginData.error || 'Demo login failed');
-      }
-
-      await refreshAuth();
-      router.push('/dashboard');
-    } catch (err) {
-      setDemoError(err.message || 'Demo setup failed. Check .env.local MongoDB & JWT credentials.');
-    } finally {
-      setDemoLoading(false);
-    }
-  }
 
   return (
     <div className="min-h-screen flex flex-col bg-light-surface text-light-on-surface">
@@ -88,24 +49,6 @@ export default function LandingPage() {
             >
               {isUrdu ? 'خصوصیات' : 'Capabilities'}
             </a>
-            <Link
-              href="/dashboard"
-              className="font-label text-label-lg text-light-on-surface-variant hover:text-forest-green transition-colors"
-            >
-              {isUrdu ? 'ڈیش بورڈ' : 'Dashboard'}
-            </Link>
-            <Link
-              href="/spray-planner"
-              className="font-label text-label-lg text-light-on-surface-variant hover:text-forest-green transition-colors"
-            >
-              {isUrdu ? 'اسپرے پلانر' : 'Spray Planner'}
-            </Link>
-            <Link
-              href="/crop-scanner"
-              className="font-label text-label-lg text-light-on-surface-variant hover:text-forest-green transition-colors"
-            >
-              {isUrdu ? 'فصل اسکینر' : 'Vision Scanner'}
-            </Link>
           </nav>
 
           <div className="flex items-center gap-2">
@@ -123,7 +66,7 @@ export default function LandingPage() {
               <>
                 <Link
                   href="/login"
-                  className="hidden sm:inline-flex items-center justify-center gap-1.5 min-h-[40px] px-3.5 rounded-md border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container transition-colors font-label text-label-lg"
+                  className="inline-flex items-center justify-center gap-1.5 min-h-[40px] px-3.5 rounded-md border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container transition-colors font-label text-label-lg"
                 >
                   <LogIn className="w-4 h-4" aria-hidden="true" />
                   <span>{isUrdu ? 'لاگ ان' : 'Login'}</span>
@@ -183,49 +126,34 @@ export default function LandingPage() {
               </p>
 
               <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-gutter-md">
-                <button
-                  type="button"
-                  onClick={handleStartDemo}
-                  disabled={demoLoading}
-                  className="inline-flex items-center justify-center gap-2 min-h-[48px] px-6 rounded-md bg-forest-green text-on-forest-green hover:bg-light-secondary transition-colors font-label text-label-lg disabled:opacity-70"
-                >
-                  {demoLoading ? (
-                    <Loader2 className="w-5 h-5 animate-spin" aria-hidden="true" />
-                  ) : (
-                    <PlayCircle className="w-5 h-5" aria-hidden="true" />
-                  )}
-                  <span>
-                    {demoLoading
-                      ? isUrdu
-                        ? 'ڈیمو فارم تیار ہو رہا ہے...'
-                        : 'Preparing Demo Farm...'
-                      : isUrdu
-                      ? 'فوری ڈیمو آزمائیں'
-                      : 'Launch Instant Demo'}
-                  </span>
-                </button>
+                {user ? (
+                  <Link
+                    href="/dashboard"
+                    className="inline-flex items-center justify-center gap-2 min-h-[48px] px-6 rounded-md bg-forest-green text-on-forest-green hover:bg-light-secondary transition-colors font-label text-label-lg"
+                  >
+                    <Activity className="w-5 h-5" aria-hidden="true" />
+                    <span>{isUrdu ? 'ڈیش بورڈ کھولیں' : 'Open Command Dashboard'}</span>
+                  </Link>
+                ) : (
+                  <>
+                    <Link
+                      href="/register"
+                      className="inline-flex items-center justify-center gap-2 min-h-[48px] px-6 rounded-md bg-forest-green text-on-forest-green hover:bg-light-secondary transition-colors font-label text-label-lg"
+                    >
+                      <UserPlus className="w-5 h-5" aria-hidden="true" />
+                      <span>{isUrdu ? 'مفت فارم اکاؤنٹ بنائیں' : 'Create Free Farm Account'}</span>
+                    </Link>
 
-                <Link
-                  href="/register"
-                  className="inline-flex items-center justify-center gap-2 min-h-[48px] px-6 rounded-md bg-white text-slate-dark hover:bg-light-surface-container transition-colors font-label text-label-lg"
-                >
-                  <UserPlus className="w-5 h-5 text-forest-green" aria-hidden="true" />
-                  <span>{isUrdu ? 'مفت فارم اکاؤنٹ بنائیں' : 'Create Free Farm Account'}</span>
-                </Link>
-
-                <Link
-                  href="/login"
-                  className="inline-flex items-center justify-center gap-2 min-h-[48px] px-5 rounded-md bg-slate-surface text-on-slate-surface border border-dark-outline-variant hover:bg-dark-surface-container-high transition-colors font-label text-label-lg"
-                >
-                  <span>{isUrdu ? 'سائن ان کریں' : 'Sign In'}</span>
-                </Link>
+                    <Link
+                      href="/login"
+                      className="inline-flex items-center justify-center gap-2 min-h-[48px] px-6 rounded-md bg-white text-slate-dark hover:bg-light-surface-container transition-colors font-label text-label-lg"
+                    >
+                      <LogIn className="w-5 h-5 text-forest-green" aria-hidden="true" />
+                      <span>{isUrdu ? 'سائن ان کریں' : 'Sign In to Farm Portal'}</span>
+                    </Link>
+                  </>
+                )}
               </div>
-
-              {demoError && (
-                <div className="rounded-md bg-light-error-container text-light-on-error-container border border-light-error px-4 py-3 text-body-md">
-                  {demoError}
-                </div>
-              )}
 
               {/* Quick Field Metrics Strip */}
               <div className="grid grid-cols-3 gap-gutter-md pt-gutter-md border-t border-dark-outline-variant">
@@ -299,11 +227,13 @@ export default function LandingPage() {
                     </div>
                     <div className="rounded-lg bg-slate-dark/80 border border-dark-outline-variant p-3">
                       <div className="flex items-center gap-1.5 text-dark-primary text-label-sm font-label">
-                        <Sparkles className="w-4 h-4" />
-                        <span>{isUrdu ? 'ڈیمو اکاؤنٹ' : 'Demo Credentials'}</span>
+                        <Lock className="w-4 h-4" />
+                        <span>{isUrdu ? 'محفوظ فارم ڈیٹا' : 'Private Farm Vault'}</span>
                       </div>
-                      <p className="font-mono text-[12px] text-dark-on-surface-variant mt-1">
-                        evaluator@sua.pk
+                      <p className="text-label-sm text-dark-on-surface-variant mt-1">
+                        {isUrdu
+                          ? 'ہر صارف کا الگ محفوظ فارم ریکارڈ'
+                          : 'Isolated multi-tenant farm records'}
                       </p>
                     </div>
                   </div>
@@ -343,9 +273,8 @@ export default function LandingPage() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg items-stretch">
-            {/* Card 1: Dashboard */}
             <Link
-              href="/dashboard"
+              href="/login"
               className="bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant rounded-lg p-gutter-lg flex flex-col justify-between gap-gutter-md hover:border-forest-green shadow-card transition-colors h-full"
             >
               <div className="flex flex-col gap-gutter-sm">
@@ -358,18 +287,17 @@ export default function LandingPage() {
                 <p className={isUrdu ? 'urdu-text text-sm text-light-on-surface-variant' : 'font-body text-body-md text-light-on-surface-variant'}>
                   {isUrdu
                     ? 'کل اسپرے شدہ ایکڑ، ڈرون پروازیں، خراب موسم میں بچائے گئے اسپرے اور گرافس دیکھیں۔'
-                    : 'Track total acres covered, drone sorties logged, bad-weather sprays avoided, and interactive Recharts analytics across all your Punjab & Sindh blocks.'}
+                    : 'Track total acres covered, drone sorties logged, bad-weather sprays avoided, and interactive analytics across all your fields.'}
                 </p>
               </div>
               <div className="flex items-center gap-1.5 text-forest-green font-label text-label-lg pt-gutter-sm border-t border-light-outline-variant">
-                <span>{isUrdu ? 'تفصیلات دیکھیں' : 'View Analytics'}</span>
+                <span>{isUrdu ? 'سائن ان کر کے دیکھیں' : 'Sign In to Access'}</span>
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </div>
             </Link>
 
-            {/* Card 2: Pre-Flight Spray Planner */}
             <Link
-              href="/spray-planner"
+              href="/login"
               className="bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant rounded-lg p-gutter-lg flex flex-col justify-between gap-gutter-md hover:border-forest-green shadow-card transition-colors h-full"
             >
               <div className="flex flex-col gap-gutter-sm">
@@ -386,14 +314,13 @@ export default function LandingPage() {
                 </p>
               </div>
               <div className="flex items-center gap-1.5 text-forest-green font-label text-label-lg pt-gutter-sm border-t border-light-outline-variant">
-                <span>{isUrdu ? 'اسپرے چیک کریں' : 'Run Spray Check'}</span>
+                <span>{isUrdu ? 'سائن ان کر کے دیکھیں' : 'Sign In to Access'}</span>
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </div>
             </Link>
 
-            {/* Card 3: Crop Stress Vision Scanner */}
             <Link
-              href="/crop-scanner"
+              href="/login"
               className="bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant rounded-lg p-gutter-lg flex flex-col justify-between gap-gutter-md hover:border-forest-green shadow-card transition-colors h-full"
             >
               <div className="flex flex-col gap-gutter-sm">
@@ -410,7 +337,7 @@ export default function LandingPage() {
                 </p>
               </div>
               <div className="flex items-center gap-1.5 text-forest-green font-label text-label-lg pt-gutter-sm border-t border-light-outline-variant">
-                <span>{isUrdu ? 'پتا اسکین کریں' : 'Scan Crop Leaf'}</span>
+                <span>{isUrdu ? 'سائن ان کر کے دیکھیں' : 'Sign In to Access'}</span>
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </div>
             </Link>

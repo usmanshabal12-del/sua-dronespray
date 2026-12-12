@@ -3,7 +3,7 @@ import bcrypt from 'bcryptjs';
 import { z } from 'zod';
 import { connectDB } from '@/lib/db';
 import User from '@/models/User';
-import { signToken, attachAuthCookie } from '@/lib/auth';
+import { signToken, attachAuthCookie, resolveUserRole } from '@/lib/auth';
 
 const RegisterSchema = z.object({
   name: z.string().trim().min(2, 'Name must be at least 2 characters').max(100),
@@ -35,18 +35,21 @@ export async function POST(request) {
       );
     }
 
+    const role = resolveUserRole(email, 'user');
     const passwordHash = await bcrypt.hash(password, 12);
     const user = await User.create({
       name,
       email,
       passwordHash,
       farmName: farmName || `${name}'s Farm`,
+      role,
     });
 
     const token = await signToken({
       userId: user._id.toString(),
       email: user.email,
       name: user.name,
+      role,
     });
 
     const response = NextResponse.json(
@@ -56,6 +59,7 @@ export async function POST(request) {
           name: user.name,
           email: user.email,
           farmName: user.farmName,
+          role,
         },
       },
       { status: 201 }

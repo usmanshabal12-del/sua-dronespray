@@ -3,7 +3,7 @@ import bcrypt from 'bcryptjs';
 import { z } from 'zod';
 import { connectDB } from '@/lib/db';
 import User from '@/models/User';
-import { signToken, attachAuthCookie } from '@/lib/auth';
+import { signToken, attachAuthCookie, resolveUserRole } from '@/lib/auth';
 
 const LoginSchema = z.object({
   email: z.string().trim().email('Enter a valid email address').toLowerCase(),
@@ -41,10 +41,17 @@ export async function POST(request) {
       );
     }
 
+    const role = resolveUserRole(user.email, user.role);
+    if (user.role !== role) {
+      user.role = role;
+      await user.save();
+    }
+
     const token = await signToken({
       userId: user._id.toString(),
       email: user.email,
       name: user.name,
+      role,
     });
 
     const response = NextResponse.json({
@@ -53,6 +60,7 @@ export async function POST(request) {
         name: user.name,
         email: user.email,
         farmName: user.farmName,
+        role,
       },
     });
 

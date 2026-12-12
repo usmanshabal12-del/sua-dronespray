@@ -26,6 +26,11 @@ const UserSchema = new mongoose.Schema(
       default: 'My Drone Spray Farm',
       maxlength: 120,
     },
+    role: {
+      type: String,
+      enum: ['user', 'admin'],
+      default: 'user',
+    },
   },
   { timestamps: true }
 );

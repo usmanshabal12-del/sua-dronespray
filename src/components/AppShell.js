@@ -11,13 +11,14 @@ import {
   History,
   LogOut,
   Sparkles,
+  ShieldAlert,
 } from 'lucide-react';
 import { useAuth } from '@/components/AuthProvider';
 import { useLanguage } from '@/context/LanguageContext';
 import { LanguageToggle } from '@/components/LanguageToggle';
 import { DisclaimerBanner } from '@/components/DisclaimerBanner';
 
-const NAV_ITEMS = [
+const BASE_NAV_ITEMS = [
   { href: '/dashboard', labelEn: 'Dashboard', labelUr: 'ڈیش بورڈ', shortEn: 'Dashboard', shortUr: 'ڈیش بورڈ', icon: Activity },
   { href: '/fields', labelEn: 'Fields', labelUr: 'کھیت', shortEn: 'Fields', shortUr: 'کھیت', icon: MapPin },
   { href: '/spray-planner', labelEn: 'Spray Planner', labelUr: 'اسپرے پلانر', shortEn: 'Planner', shortUr: 'پلانر', icon: Wind },
@@ -30,6 +31,24 @@ export function AppShell({ children, requireAuth = true }) {
   const router = useRouter();
   const { user, aiUsage, loading, logout } = useAuth();
   const { isUrdu } = useLanguage();
+
+  const isAdmin =
+    user?.role === 'admin' ||
+    String(user?.email || '').toLowerCase() === 'usmanshabal12@gmail.com';
+
+  const navItems = isAdmin
+    ? [
+      ...BASE_NAV_ITEMS,
+      {
+        href: '/admin',
+        labelEn: 'Admin',
+        labelUr: 'ایڈمن',
+        shortEn: 'Admin',
+        shortUr: 'ایڈمن',
+        icon: ShieldAlert,
+      },
+    ]
+    : BASE_NAV_ITEMS;
 
   useEffect(() => {
     if (requireAuth && !loading && !user) {
@@ -60,17 +79,16 @@ export function AppShell({ children, requireAuth = true }) {
             </Link>
 
             <nav className="hidden lg:flex items-center gap-1 ml-2" aria-label="App Navigation">
-              {NAV_ITEMS.map((item) => {
+              {navItems.map((item) => {
                 const active = pathname === item.href;
                 return (
                   <Link
                     key={item.href}
                     href={item.href}
-                    className={`px-3 py-2 rounded-md font-label text-label-lg transition-colors min-h-[40px] inline-flex items-center gap-1.5 ${
-                      active
+                    className={`px-3 py-2 rounded-md font-label text-label-lg transition-colors min-h-[40px] inline-flex items-center gap-1.5 ${active
                         ? 'bg-light-primary-container text-light-on-primary-container'
                         : 'text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface'
-                    }`}
+                      }`}
                   >
                     <item.icon className="w-4 h-4 shrink-0" aria-hidden="true" />
                     <span className={isUrdu ? 'font-urdu text-sm' : ''}>
@@ -100,10 +118,10 @@ export function AppShell({ children, requireAuth = true }) {
             {user && (
               <div className="flex items-center gap-2">
                 <div className="hidden md:flex flex-col text-right leading-tight">
-                  <span className="font-label text-label-sm text-light-on-surface max-w-[120px] truncate">
-                    {user.name}
+                  <span className="font-label text-label-sm text-light-on-surface max-w-[140px] truncate">
+                    {user.name} {isAdmin ? '(Admin)' : ''}
                   </span>
-                  <span className="font-body text-[11px] text-light-outline max-w-[120px] truncate">
+                  <span className="font-body text-[11px] text-light-outline max-w-[140px] truncate">
                     {user.farmName}
                   </span>
                 </div>
@@ -146,18 +164,18 @@ export function AppShell({ children, requireAuth = true }) {
 
       {/* Mobile Bottom Navigation */}
       <nav
-        className="lg:hidden fixed bottom-0 left-0 right-0 z-30 bg-light-surface-container-lowest border-t border-light-outline-variant grid grid-cols-5 h-16"
+        className={`lg:hidden fixed bottom-0 left-0 right-0 z-30 bg-light-surface-container-lowest border-t border-light-outline-variant grid ${isAdmin ? 'grid-cols-6' : 'grid-cols-5'
+          } h-16`}
         aria-label="Mobile Navigation"
       >
-        {NAV_ITEMS.map((item) => {
+        {navItems.map((item) => {
           const active = pathname === item.href;
           return (
             <Link
               key={item.href}
               href={item.href}
-              className={`flex flex-col items-center justify-center gap-0.5 transition-colors ${
-                active ? 'text-forest-green font-semibold' : 'text-light-on-surface-variant'
-              }`}
+              className={`flex flex-col items-center justify-center gap-0.5 transition-colors ${active ? 'text-forest-green font-semibold' : 'text-light-on-surface-variant'
+                }`}
             >
               <item.icon className="w-5 h-5" aria-hidden="true" />
               <span className="font-label text-[11px] leading-none">

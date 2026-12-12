@@ -2,7 +2,15 @@ import { SignJWT, jwtVerify } from 'jose';
 import { cookies } from 'next/headers';
 
 export const AUTH_COOKIE_NAME = 'sua_token';
+export const ADMIN_EMAIL = 'usmanshabal12@gmail.com';
 const JWT_EXPIRES_IN = '7d';
+
+export function resolveUserRole(email, dbRole = 'user') {
+  if (String(email || '').trim().toLowerCase() === ADMIN_EMAIL) {
+    return 'admin';
+  }
+  return dbRole === 'admin' ? 'admin' : 'user';
+}
 
 function getJwtSecretKey() {
   const secret = process.env.JWT_SECRET;
@@ -16,10 +24,12 @@ function getJwtSecretKey() {
 
 export async function signToken(payload) {
   const secretKey = getJwtSecretKey();
+  const role = resolveUserRole(payload.email, payload.role);
   return new SignJWT({
     userId: String(payload.userId),
     email: payload.email,
     name: payload.name,
+    role,
   })
     .setProtectedHeader({ alg: 'HS256' })
     .setIssuedAt()
@@ -35,10 +45,12 @@ export async function verifyToken(token) {
       algorithms: ['HS256'],
     });
     if (!payload?.userId) return null;
+    const email = String(payload.email || '');
     return {
       userId: String(payload.userId),
-      email: String(payload.email || ''),
+      email,
       name: String(payload.name || ''),
+      role: resolveUserRole(email, payload.role),
     };
   } catch {
     return null;
@@ -58,7 +70,7 @@ export function attachAuthCookie(response, token) {
     secure: process.env.NODE_ENV === 'production',
     sameSite: 'lax',
     path: '/',
-    maxAge: 60 * 60 * 24 * 7, // 7 days
+    maxAge: 60 * 60 * 24 * 7,
   });
   return response;
 }
