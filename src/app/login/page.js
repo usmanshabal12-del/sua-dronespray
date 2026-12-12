@@ -3,7 +3,7 @@
 import { useState, Suspense } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { LogIn, Loader2, PlayCircle, AlertCircle } from 'lucide-react';
+import { LogIn, Loader2, AlertCircle } from 'lucide-react';
 import { useAuth } from '@/components/AuthProvider';
 import { useLanguage } from '@/context/LanguageContext';
 import { LanguageToggle } from '@/components/LanguageToggle';
@@ -20,7 +20,6 @@ function LoginFormInner() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
-  const [demoLoading, setDemoLoading] = useState(false);
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -44,39 +43,6 @@ function LoginFormInner() {
       setError(err.message || 'Unable to sign in');
     } finally {
       setSubmitting(false);
-    }
-  }
-
-  async function handleDemoLogin() {
-    setError('');
-    setDemoLoading(true);
-    try {
-      const seedRes = await fetch('/api/seed', { method: 'POST' });
-      const seedData = await seedRes.json();
-      if (!seedRes.ok) {
-        throw new Error(seedData.error || 'Demo seed failed');
-      }
-
-      const res = await fetch('/api/auth/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          email: 'evaluator@sua.pk',
-          password: 'Test1234!',
-        }),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.error || 'Demo login failed');
-      }
-
-      await refreshAuth();
-      router.push('/dashboard');
-      router.refresh();
-    } catch (err) {
-      setError(err.message || 'Demo login failed');
-    } finally {
-      setDemoLoading(false);
     }
   }
 
@@ -171,39 +137,6 @@ function LoginFormInner() {
                 </span>
               </button>
             </form>
-
-            <div className="relative flex items-center py-1">
-              <div className="flex-grow border-t border-light-outline-variant" />
-              <span className="mx-3 text-label-sm text-light-outline">
-                {isUrdu ? 'یا فوری ڈیمو آزمائیں' : 'OR TEST IMMEDIATELY'}
-              </span>
-              <div className="flex-grow border-t border-light-outline-variant" />
-            </div>
-
-            <button
-              type="button"
-              onClick={handleDemoLogin}
-              disabled={demoLoading}
-              className="w-full min-h-[48px] rounded-md bg-slate-dark text-on-slate-dark hover:bg-slate-surface transition-colors font-label text-label-lg inline-flex items-center justify-center gap-2 disabled:opacity-60"
-            >
-              {demoLoading ? (
-                <Loader2 className="w-5 h-5 animate-spin" aria-hidden="true" />
-              ) : (
-                <PlayCircle className="w-5 h-5 text-dark-primary" aria-hidden="true" />
-              )}
-              <span>
-                {demoLoading
-                  ? isUrdu
-                    ? 'ڈیمو لوڈ ہو رہا ہے...'
-                    : 'Seeding & Signing In...'
-                  : isUrdu
-                  ? 'ون کلک ڈیمو اکاؤنٹ'
-                  : 'One-Click Evaluator Demo'}
-              </span>
-            </button>
-            <p dir="ltr" className="text-center font-mono text-mono-sm text-light-outline">
-              evaluator@sua.pk / Test1234!
-            </p>
 
             <p className="text-center font-body text-body-md text-light-on-surface-variant pt-2 border-t border-light-outline-variant">
               {isUrdu ? 'نیا اکاؤنٹ بنانا چاہتے ہیں؟ ' : 'New operator? '}

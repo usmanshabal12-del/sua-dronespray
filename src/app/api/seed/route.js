@@ -1,12 +1,32 @@
 import { NextResponse } from 'next/server';
 import bcrypt from 'bcryptjs';
 import { connectDB } from '@/lib/db';
+import { getAuthUser, ADMIN_EMAIL, resolveUserRole } from '@/lib/auth';
 import User from '@/models/User';
 import Field from '@/models/Field';
 import SprayMission from '@/models/SprayMission';
 import CropScan from '@/models/CropScan';
 
 export const dynamic = 'force-dynamic';
+
+async function authorizeAdminSeed() {
+  const authUser = await getAuthUser();
+  if (!authUser) {
+    return NextResponse.json(
+      { error: 'Authentication required' },
+      { status: 401 }
+    );
+  }
+  const email = String(authUser.email || '').trim().toLowerCase();
+  const role = resolveUserRole(email, authUser.role);
+  if (email !== ADMIN_EMAIL || role !== 'admin') {
+    return NextResponse.json(
+      { error: 'Admin access required to run seed endpoint' },
+      { status: 403 }
+    );
+  }
+  return null;
+}
 
 async function seedDemoData() {
   await connectDB();
@@ -326,6 +346,9 @@ async function seedDemoData() {
 
 export async function POST() {
   try {
+    const authError = await authorizeAdminSeed();
+    if (authError) return authError;
+
     const result = await seedDemoData();
     return NextResponse.json({ ok: true, ...result }, { status: 201 });
   } catch (error) {
@@ -339,6 +362,9 @@ export async function POST() {
 
 export async function GET() {
   try {
+    const authError = await authorizeAdminSeed();
+    if (authError) return authError;
+
     const result = await seedDemoData();
     return NextResponse.json({ ok: true, ...result });
   } catch (error) {
