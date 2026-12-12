@@ -9,10 +9,53 @@ import { useLanguage } from '@/context/LanguageContext';
 import { LanguageToggle } from '@/components/LanguageToggle';
 import { DisclaimerBanner } from '@/components/DisclaimerBanner';
 
+function GoogleIcon() {
+  return (
+    <svg className="w-5 h-5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+      <path
+        fill="#4285F4"
+        d="M23.745 12.27c0-.79-.07-1.54-.19-2.27h-11.3v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"
+      />
+      <path
+        fill="#34A853"
+        d="M12.255 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96h-3.98v3.09C3.515 21.3 7.565 24 12.255 24z"
+      />
+      <path
+        fill="#FBBC05"
+        d="M5.525 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62h-3.98a11.86 11.86 0 000 10.76l3.98-3.09z"
+      />
+      <path
+        fill="#EA4335"
+        d="M12.255 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C18.205 1.19 15.495 0 12.255 0c-4.69 0-8.74 2.7-10.71 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"
+      />
+    </svg>
+  );
+}
+
+const OAUTH_ERROR_MESSAGES = {
+  google_not_configured: {
+    en: 'Google Sign-In is not configured on this server yet.',
+    ur: 'اس سرور پر گوگل سائن ان ابھی ترتیب نہیں دیا گیا۔',
+  },
+  google_cancelled: {
+    en: 'Google Sign-In was cancelled. Please try again.',
+    ur: 'گوگل سائن ان منسوخ کر دیا گیا۔ براہ کرم دوبارہ کوشش کریں۔',
+  },
+  google_state_mismatch: {
+    en: 'Security verification failed. Please retry Google Sign-In.',
+    ur: 'سیکیورٹی تصدیق ناکام ہوئی۔ براہ کرم دوبارہ گوگل سائن ان کریں۔',
+  },
+  google_auth_failed: {
+    en: 'Unable to complete Google Sign-In. Please try again.',
+    ur: 'گوگل سائن ان مکمل نہیں ہو سکا۔ براہ کرم دوبارہ کوشش کریں۔',
+  },
+};
+
 function LoginFormInner() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const nextPath = searchParams.get('next') || '/dashboard';
+  const oauthErrorCode = searchParams.get('error') || '';
   const { refreshAuth } = useAuth();
   const { isUrdu } = useLanguage();
 
@@ -20,6 +63,12 @@ function LoginFormInner() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
+
+  const oauthErrorEntry = oauthErrorCode
+    ? OAUTH_ERROR_MESSAGES[oauthErrorCode] || OAUTH_ERROR_MESSAGES.google_auth_failed
+    : null;
+  const displayError =
+    error || (oauthErrorEntry ? (isUrdu ? oauthErrorEntry.ur : oauthErrorEntry.en) : '');
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -78,12 +127,28 @@ function LoginFormInner() {
             dir={isUrdu ? 'rtl' : 'ltr'}
             className="bg-light-surface-container-lowest border border-light-outline-variant rounded-xl p-gutter-lg shadow-card flex flex-col gap-gutter-md"
           >
-            {error && (
+            {displayError && (
               <div className="rounded-md bg-light-error-container text-light-on-error-container border border-light-error/40 px-4 py-3 flex items-start gap-2 text-body-md">
                 <AlertCircle className="w-5 h-5 shrink-0 mt-0.5" aria-hidden="true" />
-                <span>{error}</span>
+                <span>{displayError}</span>
               </div>
             )}
+
+            <a
+              href="/api/auth/google"
+              className="w-full min-h-[48px] px-4 rounded-md bg-white text-light-on-surface border border-light-outline-variant hover:bg-light-surface-container transition-colors font-label text-label-lg inline-flex items-center justify-center gap-3 shadow-sm"
+            >
+              <GoogleIcon />
+              <span>{isUrdu ? 'گوگل کے ساتھ جاری رکھیں' : 'Continue with Google'}</span>
+            </a>
+
+            <div className="relative flex items-center py-0.5">
+              <div className="flex-grow border-t border-light-outline-variant" />
+              <span className="mx-3 font-label text-label-sm text-light-outline">
+                {isUrdu ? 'یا ای میل کے ساتھ' : 'or sign in with email'}
+              </span>
+              <div className="flex-grow border-t border-light-outline-variant" />
+            </div>
 
             <form onSubmit={handleSubmit} className="flex flex-col gap-gutter-md">
               <label className="flex flex-col gap-1.5">

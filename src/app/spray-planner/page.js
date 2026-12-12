@@ -18,6 +18,9 @@ import {
   MapPin,
   ShieldAlert,
   CloudSun,
+  CalendarCheck,
+  Phone,
+  X,
 } from 'lucide-react';
 import { AppShell } from '@/components/AppShell';
 import { EmptyState } from '@/components/EmptyState';
@@ -51,6 +54,75 @@ function SprayPlannerInner() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [result, setResult] = useState(null);
+
+  // Drone Spray Service Booking modal state
+  const [bookingOpen, setBookingOpen] = useState(false);
+  const [bookingFieldName, setBookingFieldName] = useState('');
+  const [bookingCropType, setBookingCropType] = useState('');
+  const [bookingAcres, setBookingAcres] = useState('');
+  const [bookingDate, setBookingDate] = useState('');
+  const [bookingTimeSlot, setBookingTimeSlot] = useState('Morning (6 AM - 10 AM)');
+  const [bookingPhone, setBookingPhone] = useState('');
+  const [bookingNotes, setBookingNotes] = useState('');
+  const [bookingSubmitting, setBookingSubmitting] = useState(false);
+  const [bookingError, setBookingError] = useState('');
+  const [bookingSuccess, setBookingSuccess] = useState(null);
+
+  const todayIso = useMemo(() => new Date().toISOString().split('T')[0], []);
+
+  function openBookingModal() {
+    const tomorrow = new Date();
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    const tomorrowIso = tomorrow.toISOString().split('T')[0];
+
+    setBookingFieldName(selectedField?.name || '');
+    setBookingCropType(selectedField?.cropType || '');
+    setBookingAcres(selectedField?.areaAcres ? String(selectedField.areaAcres) : '10');
+    setBookingDate((prev) => prev || tomorrowIso);
+    setBookingTimeSlot('Morning (6 AM - 10 AM)');
+    setBookingError('');
+    setBookingOpen(true);
+  }
+
+  const liveBookingCost = useMemo(() => {
+    const acresVal = Math.max(0, Number(bookingAcres || 0));
+    return Math.round(acresVal * 2000);
+  }, [bookingAcres]);
+
+  async function handleBookingSubmit(e) {
+    e.preventDefault();
+    setBookingError('');
+    setBookingSubmitting(true);
+
+    try {
+      const res = await fetch('/api/bookings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          fieldId: selectedField?._id || undefined,
+          fieldName: bookingFieldName,
+          cropType: bookingCropType,
+          acres: Number(bookingAcres),
+          preferredDate: bookingDate,
+          timeSlot: bookingTimeSlot,
+          contactPhone: bookingPhone,
+          ratePerAcre: 2000,
+          notes: bookingNotes,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error || 'Could not submit booking request');
+      }
+      setBookingSuccess(data.booking);
+      setBookingOpen(false);
+      setBookingNotes('');
+    } catch (err) {
+      setBookingError(err.message || 'Booking submission failed');
+    } finally {
+      setBookingSubmitting(false);
+    }
+  }
 
   useEffect(() => {
     if (!user) return;
@@ -216,8 +288,47 @@ function SprayPlannerInner() {
           </p>
         </div>
 
-        <LanguageToggle />
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={openBookingModal}
+            className="inline-flex items-center justify-center gap-2 min-h-[42px] px-4 rounded-md bg-slate-dark text-white hover:bg-forest-green transition-colors font-label text-label-sm shadow-sm"
+          >
+            <CalendarCheck className="w-4 h-4" aria-hidden="true" />
+            <span>{isUrdu ? 'ڈرون اسپرے سروس بک کریں' : 'Book Drone Spray Service'}</span>
+          </button>
+          <LanguageToggle />
+        </div>
       </div>
+
+      {bookingSuccess && (
+        <div
+          dir={isUrdu ? 'rtl' : 'ltr'}
+          className="rounded-xl bg-success-container text-on-success-container border border-forest-green/40 p-gutter-md flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+        >
+          <div className="flex items-start gap-2.5">
+            <CheckCircle2 className="w-5 h-5 text-forest-green shrink-0 mt-0.5" aria-hidden="true" />
+            <div className="flex flex-col gap-0.5">
+              <span className="font-label text-label-lg font-bold">
+                {isUrdu
+                  ? 'ڈرون اسپرے بکنگ کی درخواست موصول ہو گئی!'
+                  : 'Drone Spray Booking Request Submitted!'}
+              </span>
+              <span className="font-body text-body-md">
+                {isUrdu
+                  ? `${bookingSuccess.fieldName} (${bookingSuccess.acres} ایکڑ) — ${bookingSuccess.preferredDate} • تخمینہ لاگت: PKR ${Number(bookingSuccess.estimatedCost || 0).toLocaleString()}`
+                  : `${bookingSuccess.fieldName} (${bookingSuccess.acres} acres) on ${bookingSuccess.preferredDate} • Est. PKR ${Number(bookingSuccess.estimatedCost || 0).toLocaleString()}`}
+              </span>
+            </div>
+          </div>
+          <Link
+            href="/history?tab=bookings"
+            className="inline-flex items-center justify-center min-h-[40px] px-4 rounded-md bg-forest-green text-white hover:bg-slate-dark transition-colors font-label text-label-sm shrink-0"
+          >
+            {isUrdu ? 'میری بکنگز دیکھیں' : 'View My Bookings'}
+          </Link>
+        </div>
+      )}
 
       {error && (
         <div className="rounded-lg bg-light-error-container text-light-on-error-container border border-light-error/40 p-gutter-md flex items-start gap-2">
@@ -679,22 +790,245 @@ function SprayPlannerInner() {
                     </div>
                   </div>
 
-                  <div className="pt-3 border-t border-light-outline-variant flex items-center justify-between gap-2">
+                  <div className="pt-3 border-t border-light-outline-variant flex flex-wrap items-center justify-between gap-2">
                     <span className="font-label text-label-sm text-forest-green">
                       {isUrdu ? 'ریکارڈ میں محفوظ ہو گیا' : 'Saved to Mission History'}
                     </span>
-                    <Link
-                      href="/history"
-                      className="font-label text-label-lg text-forest-green hover:underline"
-                    >
-                      {isUrdu ? 'ریکارڈ دیکھیں ←' : 'Manage in History →'}
-                    </Link>
+                    <div className="flex flex-wrap items-center gap-3">
+                      <button
+                        type="button"
+                        onClick={openBookingModal}
+                        className="inline-flex items-center gap-1.5 min-h-[38px] px-3.5 rounded-md bg-forest-green text-white hover:bg-slate-dark transition-colors font-label text-label-sm"
+                      >
+                        <CalendarCheck className="w-4 h-4" aria-hidden="true" />
+                        <span>{isUrdu ? 'ڈرون بک کریں' : 'Book Drone Service'}</span>
+                      </button>
+                      <Link
+                        href="/history"
+                        className="font-label text-label-lg text-forest-green hover:underline"
+                      >
+                        {isUrdu ? 'ریکارڈ دیکھیں ←' : 'Manage in History →'}
+                      </Link>
+                    </div>
                   </div>
                 </article>
               </div>
             </div>
           )}
         </>
+      )}
+
+      {/* Drone Spray Service Booking Modal */}
+      {bookingOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-slate-dark/70 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="booking-modal-title"
+        >
+          <div
+            dir={isUrdu ? 'rtl' : 'ltr'}
+            className="w-full max-w-lg rounded-xl bg-light-surface-container-lowest border border-light-outline-variant shadow-xl overflow-hidden my-auto"
+          >
+            <div className="bg-slate-dark text-white px-5 py-4 flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5">
+                <CalendarCheck className="w-5 h-5 text-dark-primary shrink-0" aria-hidden="true" />
+                <div>
+                  <h2
+                    id="booking-modal-title"
+                    className={isUrdu ? 'urdu-text text-lg font-bold' : 'font-headline text-title-md font-bold'}
+                  >
+                    {isUrdu ? 'ڈرون اسپرے سروس بک کریں' : 'Book Drone Spray Service'}
+                  </h2>
+                  <p className="text-xs text-dark-on-surface-variant">
+                    {isUrdu
+                      ? 'پیشہ ور SUA ڈرون پائلٹ ٹیم • PKR 2,000 فی ایکڑ'
+                      : 'Certified SUA Drone Pilot Team • PKR 2,000 / acre'}
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setBookingOpen(false)}
+                aria-label={isUrdu ? 'بند کریں' : 'Close'}
+                className="p-1.5 rounded-md hover:bg-white/10 transition-colors"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <form onSubmit={handleBookingSubmit} className="p-5 flex flex-col gap-4">
+              {bookingError && (
+                <div className="rounded-md bg-light-error-container text-light-on-error-container border border-light-error/40 px-3.5 py-2.5 text-body-md flex items-start gap-2">
+                  <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
+                  <span>{bookingError}</span>
+                </div>
+              )}
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <label className="flex flex-col gap-1">
+                  <span className="font-label text-label-sm">
+                    {isUrdu ? 'کھیت کا نام' : 'Field Name'}
+                  </span>
+                  <input
+                    type="text"
+                    required
+                    value={bookingFieldName}
+                    onChange={(e) => setBookingFieldName(e.target.value)}
+                    placeholder="Sector B-4 Wheat"
+                    className="min-h-[42px] px-3 rounded-md bg-light-surface-container-low border border-light-outline-variant focus:border-forest-green outline-none text-body-md"
+                  />
+                </label>
+
+                <label className="flex flex-col gap-1">
+                  <span className="font-label text-label-sm">
+                    {isUrdu ? 'فصل کی قسم' : 'Crop Type'}
+                  </span>
+                  <input
+                    type="text"
+                    required
+                    value={bookingCropType}
+                    onChange={(e) => setBookingCropType(e.target.value)}
+                    placeholder="Wheat / Cotton / Rice"
+                    className="min-h-[42px] px-3 rounded-md bg-light-surface-container-low border border-light-outline-variant focus:border-forest-green outline-none text-body-md"
+                  />
+                </label>
+
+                <label className="flex flex-col gap-1">
+                  <span className="font-label text-label-sm">
+                    {isUrdu ? 'رقبہ (ایکڑ)' : 'Area (Acres)'}
+                  </span>
+                  <input
+                    type="number"
+                    dir="ltr"
+                    required
+                    min="0.5"
+                    step="0.5"
+                    value={bookingAcres}
+                    onChange={(e) => setBookingAcres(e.target.value)}
+                    className="min-h-[42px] px-3 rounded-md bg-light-surface-container-low border border-light-outline-variant focus:border-forest-green outline-none font-mono tabular-nums"
+                  />
+                </label>
+
+                <label className="flex flex-col gap-1">
+                  <span className="font-label text-label-sm">
+                    {isUrdu ? 'مطلوبہ تاریخ' : 'Preferred Date'}
+                  </span>
+                  <input
+                    type="date"
+                    dir="ltr"
+                    required
+                    min={todayIso}
+                    value={bookingDate}
+                    onChange={(e) => setBookingDate(e.target.value)}
+                    className="min-h-[42px] px-3 rounded-md bg-light-surface-container-low border border-light-outline-variant focus:border-forest-green outline-none font-mono"
+                  />
+                </label>
+
+                <label className="flex flex-col gap-1">
+                  <span className="font-label text-label-sm">
+                    {isUrdu ? 'اسپرے کا وقت' : 'Time Slot'}
+                  </span>
+                  <select
+                    value={bookingTimeSlot}
+                    onChange={(e) => setBookingTimeSlot(e.target.value)}
+                    className="min-h-[42px] px-3 rounded-md bg-light-surface-container-low border border-light-outline-variant focus:border-forest-green outline-none text-body-md"
+                  >
+                    <option value="Morning (6 AM - 10 AM)">
+                      {isUrdu ? 'صبح (6 AM - 10 AM)' : 'Morning (6 AM - 10 AM)'}
+                    </option>
+                    <option value="Evening (4 PM - 7 PM)">
+                      {isUrdu ? 'شام (4 PM - 7 PM)' : 'Evening (4 PM - 7 PM)'}
+                    </option>
+                  </select>
+                </label>
+
+                <label className="flex flex-col gap-1">
+                  <span className="font-label text-label-sm">
+                    {isUrdu ? 'رابطہ موبائل نمبر' : 'Contact Phone'}
+                  </span>
+                  <div className="relative flex items-center">
+                    <Phone className="w-4 h-4 text-light-outline absolute left-3 pointer-events-none" aria-hidden="true" />
+                    <input
+                      type="tel"
+                      dir="ltr"
+                      required
+                      minLength={7}
+                      value={bookingPhone}
+                      onChange={(e) => setBookingPhone(e.target.value)}
+                      placeholder="0300-1234567"
+                      className="w-full min-h-[42px] pl-9 pr-3 rounded-md bg-light-surface-container-low border border-light-outline-variant focus:border-forest-green outline-none font-mono"
+                    />
+                  </div>
+                </label>
+              </div>
+
+              <label className="flex flex-col gap-1">
+                <span className="font-label text-label-sm">
+                  {isUrdu ? 'اضافی ہدایات (اختیاری)' : 'Additional Notes (Optional)'}
+                </span>
+                <textarea
+                  rows={2}
+                  value={bookingNotes}
+                  onChange={(e) => setBookingNotes(e.target.value)}
+                  placeholder={
+                    isUrdu
+                      ? 'قریبی نشانی، کیمیکل کی تفصیل یا کھیت کا راستہ...'
+                      : 'Nearest landmark, chemical details, or gate access instructions...'
+                  }
+                  className="p-3 rounded-md bg-light-surface-container-low border border-light-outline-variant focus:border-forest-green outline-none text-body-md resize-none"
+                />
+              </label>
+
+              {/* Live PKR Cost Preview */}
+              <div className="rounded-lg bg-success-container/60 border border-forest-green/40 px-4 py-3 flex items-center justify-between gap-3">
+                <div>
+                  <span className="font-label text-label-sm text-on-success-container block">
+                    {isUrdu ? 'تخمینہ سروس چارجز' : 'Estimated Service Cost'}
+                  </span>
+                  <span className="text-xs text-light-on-surface-variant">
+                    {isUrdu
+                      ? `${bookingAcres || 0} ایکڑ × PKR 2,000 فی ایکڑ`
+                      : `${bookingAcres || 0} acres × PKR 2,000 / acre`}
+                  </span>
+                </div>
+                <span dir="ltr" className="font-mono text-xl font-bold text-forest-green tabular-nums">
+                  PKR {liveBookingCost.toLocaleString()}
+                </span>
+              </div>
+
+              <div className="flex items-center justify-end gap-2 pt-1">
+                <button
+                  type="button"
+                  onClick={() => setBookingOpen(false)}
+                  className="min-h-[42px] px-4 rounded-md border border-light-outline-variant bg-light-surface-container-low hover:bg-light-surface-container font-label text-label-sm"
+                >
+                  {isUrdu ? 'منسوخ' : 'Cancel'}
+                </button>
+                <button
+                  type="submit"
+                  disabled={bookingSubmitting}
+                  className="min-h-[42px] px-5 rounded-md bg-forest-green text-white hover:bg-slate-dark transition-colors font-label text-label-sm inline-flex items-center gap-2 disabled:opacity-60"
+                >
+                  {bookingSubmitting ? (
+                    <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+                  ) : (
+                    <CalendarCheck className="w-4 h-4" aria-hidden="true" />
+                  )}
+                  <span>
+                    {bookingSubmitting
+                      ? isUrdu
+                        ? 'بکنگ جمع ہو رہی ہے...'
+                        : 'Submitting...'
+                      : isUrdu
+                      ? 'بکنگ کی تصدیق کریں'
+                      : 'Confirm Booking Request'}
+                  </span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
       )}
     </AppShell>
   );

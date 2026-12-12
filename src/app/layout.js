@@ -7,6 +7,7 @@ import {
 import './globals.css';
 import { AuthProvider } from '@/components/AuthProvider';
 import { LanguageProvider } from '@/context/LanguageContext';
+import { PwaProvider } from '@/components/PwaProvider';
 
 const instrumentSans = Instrument_Sans({
   subsets: ['latin'],
@@ -40,6 +41,16 @@ export const metadata = {
   title: 'SUA — DroneSpray AI | Precision Agricultural Drone Spraying',
   description:
     'Hyper-local 48-hour wind & rain pre-flight clearance, automated drone tank-mix calculator, pesticide resistance rotation checks, and AI crop stress vision diagnostics.',
+  manifest: '/manifest.json',
+  appleWebApp: {
+    capable: true,
+    title: 'SUA DroneSpray',
+    statusBarStyle: 'default',
+  },
+};
+
+export const viewport = {
+  themeColor: '#1B5E20',
 };
 
 export default function RootLayout({ children }) {
@@ -50,7 +61,9 @@ export default function RootLayout({ children }) {
     >
       <body className="bg-light-surface text-light-on-surface font-body min-h-screen flex flex-col">
         <LanguageProvider>
-          <AuthProvider>{children}</AuthProvider>
+          <PwaProvider>
+            <AuthProvider>{children}</AuthProvider>
+          </PwaProvider>
         </LanguageProvider>
       </body>
     </html>

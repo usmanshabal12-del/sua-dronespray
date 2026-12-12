@@ -12,9 +12,11 @@ import {
   LogOut,
   Sparkles,
   ShieldAlert,
+  Download,
 } from 'lucide-react';
 import { useAuth } from '@/components/AuthProvider';
 import { useLanguage } from '@/context/LanguageContext';
+import { usePwa } from '@/components/PwaProvider';
 import { LanguageToggle } from '@/components/LanguageToggle';
 import { DisclaimerBanner } from '@/components/DisclaimerBanner';
 
@@ -31,6 +33,7 @@ export function AppShell({ children, requireAuth = true }) {
   const router = useRouter();
   const { user, aiUsage, loading, logout } = useAuth();
   const { isUrdu } = useLanguage();
+  const { canInstall, promptInstall } = usePwa();
 
   const isAdmin =
     user?.role === 'admin' ||
@@ -101,6 +104,20 @@ export function AppShell({ children, requireAuth = true }) {
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
+            {canInstall && (
+              <button
+                type="button"
+                onClick={promptInstall}
+                title={isUrdu ? 'SUA ایپ انسٹال کریں' : 'Install SUA DroneSpray App'}
+                className="inline-flex items-center justify-center gap-1.5 min-h-[40px] px-2.5 sm:px-3 rounded-md bg-forest-green text-white hover:bg-slate-dark transition-colors font-label text-label-sm"
+              >
+                <Download className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <span className="hidden sm:inline">
+                  {isUrdu ? 'ایپ انسٹال کریں' : 'Install App'}
+                </span>
+              </button>
+            )}
+
             <LanguageToggle />
 
             {aiUsage && (
