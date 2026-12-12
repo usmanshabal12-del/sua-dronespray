@@ -1,0 +1,2172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Tidewell — Tides in Motion</title>
+<style>
+  @font-face {
+    font-family: 'Inter';
+    font-style: normal;
+    font-weight: 100 900;
+    font-display: swap;
+    src: url('https://fonts.gstatic.com/s/inter/v20/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1ZL7.woff2') format('woff2');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+  }
+
+  :root {
+    --bg: #F1ECEA;
+    --ink: #1F2430;
+    --muted: #938B90;
+    --dark: #12141B;
+    --sky1: #C0C9D9;
+    --sky2: #EFCEBE;
+    --peach: #DDAD95;
+    --lavender: #B0AEC6;
+    --harbour: #7DA3BB;
+    --sand: #EBC9AE;
+    --rose: #BF9FA5;
+    --slate: #4C6165;
+    --ice: #BAD9E6;
+    --sub: #5B5A62;
+    --sky-muted: #8D8893;
+    --m-muted: #6E7180;
+    --cta-hover: #2E3546;
+
+    --u: 1px;
+    --n: 1px;
+    --hfs: 106px;
+    --ic: 65.72px;
+    --pfs: 48px;
+    --sfs: 60px;
+    --mfs: 72px;
+    --camw: 273px;
+  }
+
+  *, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html {
+    background: var(--bg);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: clip;
+  }
+
+  body {
+    font-family: 'Inter', system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-weight: 500;
+    background: var(--bg);
+    color: var(--ink);
+    overflow-x: clip;
+    line-height: 1.2;
+  }
+
+  a, button {
+    font-family: inherit;
+    color: inherit;
+    text-decoration: none;
+    border: none;
+    background: none;
+    cursor: pointer;
+  }
+
+  /* 1. Fixed Nav */
+  .nav {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 50;
+    height: calc(86 * var(--n));
+    padding: 0 calc(40 * var(--n));
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    pointer-events: none;
+  }
+
+  .nav > * {
+    pointer-events: auto;
+  }
+
+  .nav-logo {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: calc(46 * var(--n));
+    height: calc(46 * var(--n));
+    color: var(--ink);
+    opacity: 0;
+    transition: color 0.3s ease;
+    flex-shrink: 0;
+  }
+
+  .nav-logo svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: calc(28 * var(--n));
+    font-size: calc(15 * var(--n));
+    font-weight: 400;
+    letter-spacing: -0.005em;
+  }
+
+  .nav-link {
+    color: var(--muted);
+    opacity: 0;
+    transform: translate3d(0, 6px, 0);
+    transition: color 0.25s ease;
+    white-space: nowrap;
+  }
+
+  .nav-link:hover,
+  .nav-link.current {
+    color: var(--ink);
+  }
+
+  .nav-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: calc(8 * var(--n));
+    height: calc(42 * var(--n));
+    padding: 0 calc(16 * var(--n)) 0 calc(20 * var(--n));
+    border-radius: calc(12 * var(--n));
+    background: var(--ink);
+    color: var(--bg);
+    font-size: calc(15 * var(--n));
+    font-weight: 500;
+    white-space: nowrap;
+    flex-shrink: 0;
+    clip-path: inset(0 0 0 100% round calc(12 * var(--n)));
+    transition: background-color 0.25s ease, color 0.25s ease;
+  }
+
+  .nav-cta:hover {
+    background: var(--cta-hover);
+  }
+
+  .nav-cta svg {
+    width: calc(16 * var(--n));
+    height: calc(16 * var(--n));
+    display: block;
+    flex-shrink: 0;
+  }
+
+  body.dark-nav .nav-logo {
+    color: #FFFFFF;
+  }
+
+  body.dark-nav .nav-link {
+    color: #8C8F9A;
+  }
+
+  body.dark-nav .nav-link:hover,
+  body.dark-nav .nav-link.current {
+    color: #FFFFFF;
+  }
+
+  body.dark-nav .nav-cta {
+    background: #FFFFFF;
+    color: var(--ink);
+  }
+
+  body.dark-nav .nav-cta:hover {
+    background: #E6E2E0;
+  }
+
+  @media (max-width: 819px) {
+    .nav-links {
+      display: none;
+    }
+  }
+
+  /* 2. Story Section (1600vh) */
+  #story {
+    position: relative;
+    height: 1600vh;
+    width: 100%;
+    background: var(--bg);
+  }
+
+  /* Hero scrolls 1:1 with page */
+  #hero {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100vh;
+    height: 100svh;
+    z-index: 9;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  .hero-headline {
+    position: absolute;
+    top: 41%;
+    left: 0;
+    width: 100%;
+    height: 0;
+    font-size: var(--hfs);
+    font-weight: 560;
+    letter-spacing: -0.035em;
+    line-height: 1;
+    color: var(--ink);
+    will-change: opacity;
+  }
+
+  .hero-words {
+    position: absolute;
+    top: 0;
+    left: 0;
+    transform: translate3d(0, -50%, 0);
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    will-change: transform;
+  }
+
+  .hero-char {
+    display: inline-block;
+    opacity: 0;
+    clip-path: inset(0 100% 0 0);
+    will-change: clip-path, opacity;
+  }
+
+  .hero-icons {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 0;
+  }
+
+  .pixel-icon {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: var(--ic);
+    height: var(--ic);
+    margin-top: calc(var(--ic) * -0.5);
+    margin-left: calc(var(--ic) * -0.5);
+    opacity: 0;
+    transform: translate3d(0, 0, 0) scale(0);
+    transform-origin: 50% 50%;
+    will-change: transform, opacity, filter;
+  }
+
+  .pixel-icon svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+    shape-rendering: crispEdges;
+  }
+
+  #plane {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: calc(62 * var(--u));
+    height: calc(62 * var(--u));
+    margin-top: calc(-31 * var(--u));
+    margin-left: calc(-31 * var(--u));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    will-change: transform, opacity;
+    z-index: 10;
+  }
+
+  .plane-sprite {
+    width: 100%;
+    aspect-ratio: 1.463054;
+    background-repeat: no-repeat;
+  }
+
+  /* Pinned Stage */
+  #stage {
+    position: sticky;
+    top: 0;
+    width: 100%;
+    height: 100vh;
+    height: 100svh;
+    overflow: hidden;
+    background: var(--bg);
+  }
+
+  /* Process Block (z 4) */
+  #process {
+    position: absolute;
+    top: 20%;
+    left: 0;
+    right: 0;
+    z-index: 4;
+    text-align: center;
+    padding: 0 16px;
+    opacity: 0;
+    visibility: hidden;
+    will-change: opacity;
+  }
+
+  body.is-mobile #process {
+    top: 17%;
+  }
+
+  .process-headline {
+    font-size: var(--pfs);
+    font-weight: 500;
+    line-height: 1.12;
+    letter-spacing: -0.03em;
+    color: var(--ink);
+  }
+
+  .process-line {
+    display: block;
+  }
+
+  .pw {
+    display: inline-block;
+    opacity: 0;
+    transform: translate3d(0, 0.35em, 0);
+    filter: blur(6px);
+    will-change: transform, opacity, filter;
+  }
+
+  .pw.muted {
+    color: var(--muted);
+  }
+
+  .p-chip {
+    width: 1.05em;
+    height: 0.92em;
+    border-radius: 0.16em;
+    vertical-align: -0.12em;
+    margin: 0 0.14em;
+    box-shadow: 0 0.06em 0.18em rgba(31, 36, 48, 0.18);
+    background-size: 200% 200%;
+    background-position: 100% 0%;
+    background-repeat: no-repeat;
+  }
+
+  .process-sub {
+    font-size: calc(var(--pfs) * 0.27);
+    font-weight: 400;
+    color: var(--sub);
+    margin-top: calc(var(--pfs) * 0.42);
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+    will-change: transform, opacity;
+  }
+
+  .process-btn-wrap {
+    margin-top: calc(var(--pfs) * 0.38);
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+    will-change: transform, opacity;
+  }
+
+  .process-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: calc(var(--pfs) * 0.14);
+    height: calc(var(--pfs) * 0.64);
+    font-size: calc(var(--pfs) * 0.25);
+    font-weight: 500;
+    padding: 0 calc(var(--pfs) * 0.28) 0 calc(var(--pfs) * 0.32);
+    border-radius: calc(var(--pfs) * 0.2);
+    background: var(--ink);
+    color: var(--bg);
+    transition: background-color 0.25s ease;
+  }
+
+  .process-btn:hover {
+    background: var(--cta-hover);
+  }
+
+  .process-btn svg {
+    width: calc(var(--pfs) * 0.28);
+    height: calc(var(--pfs) * 0.28);
+    display: block;
+  }
+
+  /* Cards Layer (z 2) */
+  #cards {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    --cw: 218;
+  }
+
+  .card {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: calc(var(--cw) * 1px);
+    height: calc(var(--cw) * 1.32px);
+    margin-top: calc(var(--cw) * -0.66px);
+    margin-left: calc(var(--cw) * -0.5px);
+    border-radius: calc(var(--cw) * 0.075px);
+    box-shadow: 0 calc(var(--cw) * 0.03px) calc(var(--cw) * 0.09px) rgba(31, 36, 48, 0.16),
+      inset 0 0 0 1px rgba(255, 255, 255, 0.35);
+    background-size: 200% 200%;
+    background-repeat: no-repeat;
+    opacity: 0;
+    will-change: transform, opacity;
+    overflow: hidden;
+  }
+
+  /* Sky Panel (z 6) */
+  #sky {
+    position: absolute;
+    inset: 0;
+    z-index: 6;
+    overflow: hidden;
+    visibility: hidden;
+    pointer-events: none;
+    clip-path: inset(28% 41.5% 52% 41.5% round 14px);
+    background: linear-gradient(180deg, var(--sky1) 0%, var(--sky2) 100%);
+    will-change: clip-path;
+  }
+
+  .sky-plate {
+    position: absolute;
+    inset: -4%;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    transform: scale(1.18);
+    will-change: transform;
+  }
+
+  .sky-video {
+    position: absolute;
+    left: -4%;
+    top: -4%;
+    width: 108%;
+    height: 108%;
+    object-fit: cover;
+    opacity: 0;
+    transition: opacity 1.2s ease;
+    transform: scale(1.18);
+    will-change: transform, opacity;
+  }
+
+  .sky-video.playing {
+    opacity: 0.78;
+  }
+
+  .camera-wrap {
+    position: absolute;
+    left: 50%;
+    top: 51%;
+    width: var(--camw);
+    aspect-ratio: 1.094;
+    margin-left: calc(var(--camw) * -0.5);
+    margin-top: calc(var(--camw) / 1.094 * -0.5);
+    transform-origin: 54% 31%;
+    will-change: transform;
+    z-index: 3;
+  }
+
+  .camera-sprite {
+    width: 100%;
+    height: 100%;
+    background-repeat: no-repeat;
+    filter: drop-shadow(0 calc(var(--camw) * 0.12) calc(var(--camw) * 0.08) rgba(60, 52, 70, 0.22));
+  }
+
+  .sky-words-tl,
+  .sky-words-br {
+    position: absolute;
+    z-index: 4;
+    font-size: var(--sfs);
+    font-weight: 500;
+    letter-spacing: -0.03em;
+    line-height: 1.05;
+    color: var(--ink);
+  }
+
+  .sky-words-tl {
+    left: calc(40 * var(--n));
+    top: calc(104 * var(--n));
+  }
+
+  .sky-words-br {
+    right: calc(40 * var(--n));
+    bottom: calc(46 * var(--n));
+    text-align: right;
+  }
+
+  body.is-mobile .sky-words-tl {
+    left: 16px;
+    top: 84px;
+  }
+
+  body.is-mobile .sky-words-br {
+    right: 16px;
+    bottom: 28px;
+  }
+
+  .sw {
+    display: inline-block;
+    opacity: 0;
+    transform: translate3d(0, 0.3em, 0);
+    filter: blur(6px);
+    will-change: transform, opacity, filter;
+  }
+
+  .sw.sky-muted {
+    color: var(--sky-muted);
+  }
+
+  /* Blackout Layer (z 8) */
+  #blackout {
+    position: absolute;
+    inset: 0;
+    z-index: 8;
+    background: var(--dark);
+    opacity: 0;
+    pointer-events: none;
+    will-change: opacity;
+  }
+
+  /* 3. Manifesto Section (950vh) */
+  #manifesto {
+    position: relative;
+    height: 950vh;
+    width: 100%;
+    background: var(--dark);
+    color: #FFFFFF;
+  }
+
+  .m-stage {
+    position: sticky;
+    top: 0;
+    width: 100%;
+    height: 100vh;
+    height: 100svh;
+    overflow: hidden;
+    background: var(--dark);
+  }
+
+  #m-track {
+    position: absolute;
+    left: 0;
+    top: 50%;
+    display: flex;
+    align-items: center;
+    gap: calc(var(--mfs) * 0.32);
+    white-space: nowrap;
+    font-size: var(--mfs);
+    font-weight: 500;
+    letter-spacing: -0.03em;
+    color: #FFFFFF;
+    transform: translate3d(6vw, -50%, 0);
+    will-change: transform;
+  }
+
+  .m-intro {
+    position: relative;
+    font-size: 0.72em;
+    display: inline-flex;
+    flex-direction: column;
+    gap: 0.26em;
+    line-height: 1.04;
+    padding: 0;
+  }
+
+  .m-intro-row {
+    display: flex;
+    align-items: baseline;
+    gap: 0.26em;
+  }
+
+  .m-word {
+    display: inline-flex;
+    align-items: baseline;
+  }
+
+  .m-word.muted {
+    color: var(--m-muted);
+  }
+
+  .m-ch {
+    display: inline-block;
+    opacity: 0;
+    transform: translate3d(0, 0.55em, 0) rotate(14deg);
+    transform-origin: 0% 100%;
+    will-change: transform, opacity;
+  }
+
+  /* Stickers & Labels */
+  .m-pop {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transform: scale(0) rotate(-14deg);
+    will-change: transform, opacity;
+  }
+
+  .m-label-sm {
+    font-size: 0.24em;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    padding: 0.3em 0.6em;
+    border-radius: 0.16em;
+    color: var(--ink);
+    box-shadow: 0 0.12em 0.3em rgba(0, 0, 0, 0.35);
+    line-height: 1.1;
+  }
+
+  .m-intro .m-label-sm {
+    position: absolute;
+    font-size: calc(0.24em / 0.72);
+  }
+
+  .m-label-lg {
+    position: relative;
+    font-size: 0.42em;
+    font-weight: 500;
+    letter-spacing: -0.015em;
+    padding: 0.28em 0.62em 0.3em;
+    border-radius: 0.16em;
+    color: var(--ink);
+    box-shadow: 0 0.12em 0.3em rgba(0, 0, 0, 0.35);
+    line-height: 1.05;
+  }
+
+  .m-dot {
+    position: absolute;
+    top: 0.22em;
+    right: 0.24em;
+    width: 0.18em;
+    height: 0.18em;
+    border-radius: 50%;
+    background: var(--ink);
+  }
+
+  .m-stack {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.08em;
+    vertical-align: middle;
+  }
+
+  .m-obj {
+    display: inline-block;
+    background-repeat: no-repeat;
+    flex-shrink: 0;
+  }
+
+  .m-conch-lg {
+    width: 1.25em;
+    aspect-ratio: 1.066445;
+  }
+
+  .m-conch-md {
+    width: 1.05em;
+    aspect-ratio: 1.066445;
+  }
+
+  .m-pearl-md {
+    width: 0.8em;
+    aspect-ratio: 0.979424;
+  }
+
+  .m-pearl-sm {
+    width: 0.5em;
+    aspect-ratio: 0.979424;
+  }
+
+  .m-capsule {
+    width: 1.05em;
+    aspect-ratio: 2.364964;
+  }
+
+  .m-sparkle {
+    width: 0.34em;
+    height: 0.34em;
+    color: #F4E3D3;
+    flex-shrink: 0;
+  }
+
+  .m-sparkle svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .m-spacer {
+    display: inline-block;
+    width: 30vw;
+    height: 1px;
+    flex-shrink: 0;
+  }
+
+  /* Reduced Motion Fallback */
+  @media (prefers-reduced-motion: reduce) {
+    #story {
+      height: auto;
+    }
+
+    #hero {
+      position: relative;
+      height: 100vh;
+      height: 100svh;
+    }
+
+    #stage {
+      position: relative;
+      height: auto;
+      min-height: 100vh;
+      overflow: visible;
+    }
+
+    #process {
+      position: relative;
+      top: auto;
+      padding: 96px 16px 40px;
+      opacity: 1 !important;
+      visibility: visible !important;
+    }
+
+    .pw, .process-sub, .process-btn-wrap, .sw, .m-ch, .m-pop {
+      opacity: 1 !important;
+      transform: none !important;
+      filter: none !important;
+    }
+
+    .hero-char {
+      opacity: 1 !important;
+      clip-path: none !important;
+    }
+
+    .nav-logo, .nav-link {
+      opacity: 1 !important;
+      transform: none !important;
+    }
+
+    .nav-cta {
+      clip-path: none !important;
+    }
+
+    #cards {
+      position: relative;
+      height: 60vh;
+    }
+
+    #sky {
+      position: relative;
+      height: 85vh;
+      visibility: visible !important;
+      clip-path: none !important;
+    }
+
+    .sky-plate {
+      transform: none !important;
+    }
+
+    .sky-video {
+      display: none !important;
+    }
+
+    #blackout {
+      display: none !important;
+    }
+
+    #manifesto {
+      height: auto;
+      padding: 96px 24px;
+    }
+
+    .m-stage {
+      position: relative;
+      height: auto;
+      overflow-x: auto;
+    }
+
+    #m-track {
+      position: relative;
+      top: auto;
+      transform: none !important;
+      flex-wrap: wrap;
+      white-space: normal;
+      row-gap: 0.45em;
+    }
+
+    .m-intro .m-label-sm {
+      position: relative;
+      top: auto !important;
+      left: auto !important;
+      bottom: auto !important;
+      margin: 4px;
+    }
+
+    .m-spacer {
+      display: none;
+    }
+  }
+</style>
+</head>
+<body id="top">
+
+  <!-- 1. Fixed Nav -->
+  <nav class="nav" aria-label="Primary">
+    <a href="#top" class="nav-logo" id="nav-logo" aria-label="Tidewell home" data-jump="top">
+      <svg viewBox="0 0 48 48" aria-hidden="true">
+        <circle cx="24" cy="12.5" r="8.5" fill="currentColor"></circle>
+        <path d="M6 27c6-5 13-5 18 0s12 5 18 0v6c-6 5-13 5-18 0S12 28 6 33z" fill="currentColor"></path>
+        <path d="M10 39c5-3.6 10-3.6 14 0s9 3.6 14 0" fill="none" stroke="currentColor" stroke-width="4.2" stroke-linecap="round"></path>
+      </svg>
+    </a>
+
+    <div class="nav-links" id="nav-links">
+      <a href="#top" class="nav-link current" data-jump="top">Home</a>
+      <a href="#story" class="nav-link" data-jump="process">Our Team</a>
+      <a href="#story" class="nav-link" data-jump="process">Cases</a>
+      <a href="#story" class="nav-link" data-jump="product">Features</a>
+      <a href="#story" class="nav-link" data-jump="product">Pricing</a>
+      <a href="#manifesto" class="nav-link" data-jump="manifesto">Contact</a>
+    </div>
+
+    <a href="#story" class="nav-cta" id="nav-cta" data-jump="process">
+      <span>View Collections</span>
+      <svg viewBox="0 0 16 16" aria-hidden="true">
+        <path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path>
+      </svg>
+    </a>
+  </nav>
+
+  <!-- 2. Story Section (1600vh) -->
+  <section id="story">
+    <!-- Hero (scrolls away 1:1 with page) -->
+    <header id="hero">
+      <div class="hero-headline" id="hero-headline" role="heading" aria-level="1" aria-label="Tides in Motion">
+        <div class="hero-words" id="hero-words" aria-hidden="true"></div>
+        <div class="hero-icons" id="hero-icons" aria-hidden="true"></div>
+      </div>
+      <div id="plane" aria-hidden="true">
+        <div class="plane-sprite" id="plane-sprite"></div>
+      </div>
+    </header>
+
+    <!-- Pinned Stage -->
+    <div id="stage">
+      <!-- Process Block (z 4) -->
+      <div id="process">
+        <h2 class="process-headline">
+          <span class="process-line">
+            <span class="pw muted">From</span>
+            <span class="pw">shore</span>
+            <span class="pw p-chip" id="process-chip" aria-hidden="true"></span>
+            <span class="pw muted">to</span>
+            <span class="pw">product</span>
+          </span>
+          <span class="process-line">
+            <span class="pw">built</span>
+            <span class="pw muted">through</span>
+            <span class="pw">real</span>
+            <span class="pw">process</span>
+          </span>
+        </h2>
+        <p class="process-sub" id="process-sub">Turning concepts into working digital products.</p>
+        <div class="process-btn-wrap" id="process-btn-wrap">
+          <a href="#story" class="process-btn" data-jump="product">
+            <span>View All Collections</span>
+            <svg viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg>
+          </a>
+        </div>
+      </div>
+
+      <!-- Cards Layer (z 2) -->
+      <div id="cards" aria-hidden="true"></div>
+
+      <!-- Sky Panel (z 6) -->
+      <div id="sky">
+        <div class="sky-plate" id="sky-plate"></div>
+        <video class="sky-video" id="sky-video" muted loop playsinline preload="auto" aria-hidden="true"></video>
+
+        <div class="camera-wrap" id="camera-wrap" aria-hidden="true">
+          <div class="camera-sprite" id="camera-sprite"></div>
+        </div>
+
+        <div class="sky-words-tl" id="sky-tl">
+          <span class="sw sky-muted">Not</span>
+          <span class="sw sky-muted">just</span>
+          <span class="sw">visuals</span>
+        </div>
+
+        <div class="sky-words-br" id="sky-br">
+          <span class="sw">Real</span>
+          <span class="sw">products</span>
+          <span class="sw sky-muted">that</span>
+          <span class="sw">run</span>
+        </div>
+      </div>
+
+      <!-- Blackout Layer (z 8) -->
+      <div id="blackout" aria-hidden="true"></div>
+    </div>
+  </section>
+
+  <!-- 3. Manifesto Section (950vh) -->
+  <section id="manifesto" aria-label="Tidewell Manifesto">
+    <div class="m-stage">
+      <div id="m-track"></div>
+    </div>
+  </section>
+
+<script>
+(() => {
+  'use strict';
+
+  /* =====================================================================
+   * 1. Assets & Sprite Helpers
+   * ===================================================================== */
+  const CDN = 'https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/';
+  const proxyUrl = (file, w) =>
+    `https://images.higgs.ai/?default=1&output=webp&url=${encodeURIComponent(CDN + file)}&w=${w}&q=85`;
+
+  const FILES = {
+    gridA: 'hf_20261118_061436_77e1a13d-60a0-4746-bf7b-53b2365609f5.png',
+    gridB: 'hf_20261118_061435_8a1828bc-a149-44ea-80fd-c4c33eef7407.png',
+    gridC: 'hf_20261118_061433_df51e37b-d8b8-40b1-9830-01ea6c20c83d.png',
+    skyPlate: 'hf_20261118_061434_a222c9d2-715b-44b7-873f-0548d1624211.png',
+    skyVideo: CDN + 'hf_20261118_065029_a6ae2ebb-cd79-41fd-ae60-6b66fdda04ee.mp4',
+    camera: 'hf_20261118_061547_10365665-40d3-4390-944f-7bcb10dc6d4a.png',
+    stickers: 'hf_20261118_061547_979f8673-f904-4102-90a0-6458bce33bc8.png',
+  };
+
+  const URLS = {
+    gridA: proxyUrl(FILES.gridA, 900),
+    gridB: proxyUrl(FILES.gridB, 900),
+    gridC: proxyUrl(FILES.gridC, 900),
+    gridCChip: proxyUrl(FILES.gridC, 300),
+    skyPlate: proxyUrl(FILES.skyPlate, 2400),
+    camera: proxyUrl(FILES.camera, 1400),
+    planeSheet: proxyUrl(FILES.stickers, 1200),
+    stickerSheet: proxyUrl(FILES.stickers, 700),
+  };
+
+  const CROPS = {
+    plane:   [0.594, 0.613, 0.891, 0.816],
+    conch:   [0.109, 0.121, 0.430, 0.422],
+    pearl:   [0.625, 0.152, 0.863, 0.395],
+    capsule: [0.094, 0.656, 0.418, 0.793],
+    camera:  [0.148, 0.141, 0.879, 0.809],
+  };
+
+  function applyCrop(el, url, box) {
+    const [x0, y0, x1, y1] = box;
+    const dx = x1 - x0;
+    const dy = y1 - y0;
+    const px = dx === 1 ? 0 : (x0 / (1 - dx)) * 100;
+    const py = dy === 1 ? 0 : (y0 / (1 - dy)) * 100;
+    el.style.backgroundImage = `url("${url}")`;
+    el.style.backgroundSize = `${100 / dx}% ${100 / dy}%`;
+    el.style.backgroundPosition = `${px}% ${py}%`;
+  }
+
+  /* =====================================================================
+   * 2. Math & Easing Helpers
+   * ===================================================================== */
+  const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const invLerp = (a, b, v) => (b === a ? 0 : clamp((v - a) / (b - a), 0, 1));
+  const eOutCubic = (t) => 1 - Math.pow(1 - clamp(t, 0, 1), 3);
+  const eInOut = (t) => {
+    const x = clamp(t, 0, 1);
+    return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+  };
+  const eBackOut = (t, s = 1.15) => {
+    const x = clamp(t, 0, 1) - 1;
+    return 1 + (s + 1) * x * x * x + s * x * x;
+  };
+
+  // Exact cubic-bezier(.25, .75, .2, 1) solver
+  function cubicBezier(x1, y1, x2, y2) {
+    const cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx;
+    const cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by;
+    const sampleX = (t) => ((ax * t + bx) * t + cx) * t;
+    const sampleY = (t) => ((ay * t + by) * t + cy) * t;
+    const derivX = (t) => (3 * ax * t + 2 * bx) * t + cx;
+    return (x) => {
+      const clamped = clamp(x, 0, 1);
+      if (clamped === 0 || clamped === 1) return clamped;
+      let t = clamped;
+      for (let i = 0; i < 6; i++) {
+        const dx = sampleX(t) - clamped;
+        const d = derivX(t);
+        if (Math.abs(dx) < 1e-5 || Math.abs(d) < 1e-6) break;
+        t = clamp(t - dx / d, 0, 1);
+      }
+      return sampleY(t);
+    };
+  }
+  const eGlide = cubicBezier(0.25, 0.75, 0.2, 1);
+
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const finePointer = window.matchMedia('(pointer: fine)').matches;
+
+  /* =====================================================================
+   * 3. Scaling & Layout Metrics
+   * ===================================================================== */
+  const root = document.documentElement;
+  const cardsEl = document.getElementById('cards');
+  const M = {
+    W: window.innerWidth,
+    H: window.innerHeight,
+    mob: false,
+    u: 1,
+    n: 1,
+    hfs: 106,
+    ic: 65,
+    pfs: 48,
+    sfs: 60,
+    mfs: 72,
+    camw: 273,
+    cw: 218,
+  };
+
+  function computeMetrics() {
+    const W = window.innerWidth;
+    const H = window.innerHeight;
+    const mob = W < 820 && W < H * 1.1;
+    const u = Math.min(W / 1440, H / 800);
+    const n = mob ? Math.min(1, W / 560) : clamp(W / 1440, 0.62, 1.25);
+    const hfs = mob ? Math.min(W * 0.12, H * 0.09) : Math.min(W * 0.074, H * 0.135);
+    const ic = hfs * 0.62;
+    const pfs = mob ? Math.min(W * 0.085, 40) : Math.min(W * 0.0335, H * 0.062);
+    const sfs = mob ? Math.min(W * 0.09, 44) : Math.min(W * 0.042, H * 0.078);
+    const mfs = mob ? Math.min(W * 0.11, H * 0.075) : Math.min(W * 0.05, H * 0.1);
+    const camw = mob ? Math.min(W * 0.62, H * 0.34) : Math.min(W * 0.19, H * 0.36);
+    const cw = mob ? Math.min(W * 0.30, H * 0.2) : Math.min(W / 1440, H / 780) * 218;
+
+    Object.assign(M, { W, H, mob, u, n, hfs, ic, pfs, sfs, mfs, camw, cw });
+    document.body.classList.toggle('is-mobile', mob);
+
+    root.style.setProperty('--u', `${u}px`);
+    root.style.setProperty('--n', `${n}px`);
+    root.style.setProperty('--hfs', `${hfs}px`);
+    root.style.setProperty('--ic', `${ic}px`);
+    root.style.setProperty('--pfs', `${pfs}px`);
+    root.style.setProperty('--sfs', `${sfs}px`);
+    root.style.setProperty('--mfs', `${mfs}px`);
+    root.style.setProperty('--camw', `${camw}px`);
+    cardsEl.style.setProperty('--cw', String(cw));
+  }
+
+  /* =====================================================================
+   * 4. Bind Static Visual Assets
+   * ===================================================================== */
+  applyCrop(document.getElementById('plane-sprite'), URLS.planeSheet, CROPS.plane);
+  applyCrop(document.getElementById('camera-sprite'), URLS.camera, CROPS.camera);
+
+  const chipEl = document.getElementById('process-chip');
+  chipEl.style.backgroundImage = `url("${URLS.gridCChip}")`;
+
+  const skyPlateEl = document.getElementById('sky-plate');
+  skyPlateEl.style.backgroundImage = `url("${URLS.skyPlate}")`;
+
+  const skyVideoEl = document.getElementById('sky-video');
+  if (!reducedMotion) {
+    skyVideoEl.src = FILES.skyVideo;
+    skyVideoEl.playbackRate = 0.6;
+    skyVideoEl.addEventListener('playing', () => {
+      skyVideoEl.playbackRate = 0.6;
+      skyVideoEl.classList.add('playing');
+    });
+  }
+
+  /* =====================================================================
+   * 5. Build Hero Headline Characters & 7 Pixel Icons
+   * ===================================================================== */
+  const HEADLINE_TEXT = 'Tides in Motion';
+  const heroWordsEl = document.getElementById('hero-words');
+  const heroIconsEl = document.getElementById('hero-icons');
+  const heroCharEls = [];
+
+  for (let i = 0; i < HEADLINE_TEXT.length; i++) {
+    const ch = HEADLINE_TEXT[i];
+    const span = document.createElement('span');
+    span.className = 'hero-char';
+    span.textContent = ch === ' ' ? '\u00A0' : ch;
+    heroWordsEl.appendChild(span);
+    heroCharEls.push(span);
+  }
+
+  const PIXEL_PALETTE = {
+    k: '#1F2430',
+    b: '#7DA3BB',
+    w: '#FFFFFF',
+    p: '#DDAD95',
+  };
+
+  const PIXEL_MATRICES = [
+    // 0: paper plane
+    ['........k','......kkb','....kkwkb','..kkwwkb.','kkwwwkbb.','..kkkbb..','....kb...','....k....','.........'],
+    // 1: scallop shell
+    ['...kkk...','..kbwbk..','.kbwbwbk.','kbwbwbwbk','kwbwbwbwk','.kbwbwbk.','..kbbbk..','...kkk...','.........'],
+    // 2: sailboat
+    ['....k....','....kb...','....kbb..','...wkbbb.','..wwkbbb.','....k....','kkkkkkkkk','.kpppppk.','..kkkkk..'],
+    // 3: lighthouse
+    ['...kkk...','..kbbbk..','...kwk...','...kbk...','...kwk...','...kbk...','..kwwwk..','..kbbbk..','.kkkkkkk.'],
+    // 4: fish
+    ['.........','...kkk..k','..kbbbkkk','.kbwbbbbk','kbbbbbkkk','.kbbbbk.k','..kkkk...','.........','.........'],
+    // 5: wave
+    ['.........','...kkk...','..kbbbk..','.kbwwbbk.','kbw..kbbk','kb....kbk','bbbbbbbbb','kkkkkkkkk','.........'],
+    // 6: sun
+    ['....p....','.p..k..p.','...kpk...','..kpppk..','pkpppppkp','..kpppk..','...kpk...','.p..k..p.','....p....'],
+  ];
+
+  const pixelIconEls = PIXEL_MATRICES.map((rows) => {
+    const wrap = document.createElement('div');
+    wrap.className = 'pixel-icon';
+    let rects = '';
+    for (let y = 0; y < 9; y++) {
+      const row = rows[y];
+      for (let x = 0; x < 9; x++) {
+        const c = row[x];
+        if (c !== '.' && PIXEL_PALETTE[c]) {
+          rects += `<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${PIXEL_PALETTE[c]}"/>`;
+        }
+      }
+    }
+    wrap.innerHTML = `<svg viewBox="0 0 9 9" shape-rendering="crispEdges">${rects}</svg>`;
+    heroIconsEl.appendChild(wrap);
+    return wrap;
+  });
+
+  // Precompute character & morph schedule
+  // Total non-space letters in "Tides in Motion" = 13.
+  // At step k (0..15): k characters have started/completed.
+  const STEP_START = 1.9;
+  const STEP_DUR = 0.22;
+  const STEP_ICONS_LEFT = []; // iconsLeft at end of step k (k=0..15)
+  const ICON_CONSUME_STEP = new Array(7).fill(-1);
+
+  {
+    let nonSpaceShown = 0;
+    let prevIcons = 7;
+    STEP_ICONS_LEFT.push(7);
+    for (let k = 1; k <= HEADLINE_TEXT.length; k++) {
+      if (HEADLINE_TEXT[k - 1] !== ' ') nonSpaceShown++;
+      const lettersLeft = 13 - nonSpaceShown;
+      const iconsLeft = Math.ceil((7 * lettersLeft) / 13);
+      STEP_ICONS_LEFT.push(iconsLeft);
+      if (iconsLeft < prevIcons) {
+        // Consume leftmost remaining icon: index (7 - prevIcons)
+        const consumedIdx = 7 - prevIcons;
+        ICON_CONSUME_STEP[consumedIdx] = k;
+        prevIcons = iconsLeft;
+      }
+    }
+  }
+
+  let charWidths = [];
+  let cumCharWidths = [0];
+
+  function measureHeadline() {
+    charWidths = heroCharEls.map((el) => el.getBoundingClientRect().width);
+    cumCharWidths = [0];
+    for (let i = 0; i < charWidths.length; i++) {
+      cumCharWidths.push(cumCharWidths[i] + charWidths[i]);
+    }
+  }
+
+  // Returns { wordLeft, iconX: number[7] } for discrete step k (0..15)
+  function getHeadlineLayoutAtStep(k) {
+    const iconsLeft = STEP_ICONS_LEFT[k];
+    const iconGap = 0.2 * M.ic;
+    const gapBetween = 1.6 * iconGap;
+    const lettersW = cumCharWidths[k] || 0;
+    const iconsW = iconsLeft > 0 ? iconsLeft * M.ic + (iconsLeft - 1) * iconGap : 0;
+    const sep = lettersW > 0 && iconsLeft > 0 ? gapBetween : 0;
+    const totalW = lettersW + sep + iconsW;
+    const groupLeft = (M.W - totalW) * 0.5;
+    const iconsStart = groupLeft + lettersW + sep;
+
+    const firstVisibleIcon = 7 - iconsLeft;
+    const iconX = new Array(7);
+    for (let j = 0; j < 7; j++) {
+      const slot = j - firstVisibleIcon;
+      iconX[j] = iconsStart + slot * (M.ic + iconGap) + M.ic * 0.5;
+    }
+    return { wordLeft: groupLeft, iconX };
+  }
+
+  /* =====================================================================
+   * 6. Build the 12 Coastal Art Cards
+   * ===================================================================== */
+  // 0 B-BR, 1 A-TR, 2 A-BL, 3 A-BR, 4 B-TL, 5 B-TR,
+  // 6 C-TR, 7 C-TL, 8 B-BL, 9 A-TL, 10 C-BL, 11 C-BR
+  const CARD_SPECS = [
+    ['gridB', 1, 1],
+    ['gridA', 1, 0],
+    ['gridA', 0, 1],
+    ['gridA', 1, 1],
+    ['gridB', 0, 0],
+    ['gridB', 1, 0],
+    ['gridC', 1, 0],
+    ['gridC', 0, 0],
+    ['gridB', 0, 1],
+    ['gridA', 0, 0],
+    ['gridC', 0, 1],
+    ['gridC', 1, 1],
+  ];
+
+  const cardEls = CARD_SPECS.map(([gridKey, col, row], i) => {
+    const el = document.createElement('div');
+    el.className = 'card';
+    el.style.backgroundImage = `url("${URLS[gridKey]}")`;
+    el.style.backgroundPosition = `${col ? '100%' : '0%'} ${row ? '100%' : '0%'}`;
+    el.style.zIndex = String(i + 1);
+    cardsEl.appendChild(el);
+    return el;
+  });
+
+  // Hero card rise start times: order card 5, 2, 0, 1, 3, 4
+  const CARD_RISE_START = {
+    5: 0.53,
+    2: 0.60,
+    0: 0.63,
+    1: 0.70,
+    3: 0.80,
+    4: 0.86,
+  };
+
+  // Current displayed pose [x, y, rot, scale, opacity] per card
+  const cardCur = Array.from({ length: 12 }, () => [0, 0, 0, 1, 0]);
+  let cardsInitialized = false;
+
+  const stepRad = (R) => 2 * Math.asin(Math.min(0.999, (1.05 * M.cw) / (2 * R)));
+
+  function poseFan(i) {
+    if (i > 5) return [M.W * 0.5, M.H * 1.4, 0, 1, 0];
+    if (M.mob) {
+      const R = M.W * 1.35;
+      const th = (i - 2.5) * stepRad(R);
+      const cx = M.W * 0.5;
+      const cy = M.H * 0.86 + R;
+      return [
+        cx + R * Math.sin(th),
+        cy - R * Math.cos(th) + M.cw * 0.2,
+        (th * 180) / Math.PI,
+        1,
+        1,
+      ];
+    }
+    const R = (1250 * M.W) / 1440;
+    const th = (i - 2.5) * stepRad(R);
+    const cx = M.W * 0.55;
+    const cy = M.H * 0.86 + R;
+    return [
+      cx + R * Math.sin(th) - M.W * 0.02,
+      cy - R * Math.cos(th),
+      (th * 180) / Math.PI,
+      1,
+      1,
+    ];
+  }
+
+  const SCATTER_DESKTOP = [
+    [0.08, 0.46, -20],
+    [0.20, 0.86, -12],
+    [0.80, 0.84, 14],
+    [0.38, 1.04, -8],
+    [0.92, 0.42, 16],
+    [0.62, 1.04, 9],
+  ];
+  const SCATTER_MOBILE = [
+    [0.06, 0.60, -20],
+    [0.45, 0.66, 12],
+    [0.94, 0.60, 16],
+    [0.22, 0.93, -14],
+    [0.72, 0.96, 9],
+    [0.50, 1.30, 0],
+  ];
+
+  function poseScatter(i) {
+    if (i > 5) return [M.W * 0.5, M.H * 1.4, 0, 1, 0];
+    const [fx, rawFy, rot] = M.mob ? SCATTER_MOBILE[i] : SCATTER_DESKTOP[i];
+    const fy = M.H < 500 && rawFy < 0.1 ? rawFy + 0.08 : rawFy;
+    return [fx * M.W, fy * M.H, rot, 1, 1];
+  }
+
+  function posePile(i) {
+    const x = M.W * 0.5 + ((i % 3) - 1) * M.cw * 0.08;
+    const y = M.H * 0.62 + (((i * 7) % 5) - 2) * M.cw * 0.04;
+    const sign = i % 2 === 0 ? 1 : -1;
+    const rot = sign * (4 + i * 1.3);
+    return [x, y, rot, 1, 1];
+  }
+
+  function poseWheel(i, rotSlots) {
+    const slot = ((((i + rotSlots) % 12) + 12) % 12) - 5.5;
+    const R = M.mob ? M.W * 1.2 : (900 * M.W) / 1440;
+    const ang = slot * stepRad(R);
+    const deg = (ang * 180) / Math.PI;
+    const cx = M.W * 0.5;
+    const cy = (M.mob ? M.H * 0.76 : M.H * 0.82) + R;
+    const x = cx + R * Math.sin(ang);
+    const y = cy - R * Math.cos(ang);
+    const vis = Math.abs(deg) < 62 ? 1 : 0;
+    return [x, y, deg, 1, vis];
+  }
+
+  function blendPose(a, b, t) {
+    return [
+      lerp(a[0], b[0], t),
+      lerp(a[1], b[1], t),
+      lerp(a[2], b[2], t),
+      lerp(a[3], b[3], t),
+      lerp(a[4], b[4], t),
+    ];
+  }
+
+  /* =====================================================================
+   * 7. Build Manifesto Horizontal Track
+   * ===================================================================== */
+  const mTrack = document.getElementById('m-track');
+  const mRevealItems = [];
+
+  const SPARKLE_SVG = `<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 0c.8 5.6 3.6 8.6 10 10-6.4 1.4-9.2 4.4-10 10-.8-5.6-3.6-8.6-10-10 6.4-1.4 9.2-4.4 10-10z" fill="currentColor"/></svg>`;
+
+  function makeWord(text, muted = false) {
+    const w = document.createElement('span');
+    w.className = 'm-word' + (muted ? ' muted' : '');
+    const chars = [];
+    for (const ch of text) {
+      const s = document.createElement('span');
+      s.className = 'm-ch';
+      s.textContent = ch === ' ' ? '\u00A0' : ch;
+      w.appendChild(s);
+      chars.push(s);
+    }
+    mRevealItems.push({ el: w, type: 'word', chars, revealed: false, startTime: 0 });
+    return w;
+  }
+
+  function makePop(el, restDeg) {
+    el.classList.add('m-pop');
+    mRevealItems.push({ el, type: 'pop', restDeg, revealed: false, startTime: 0 });
+    return el;
+  }
+
+  function makeSmallLabel(text, bg, restDeg, styleObj) {
+    const el = document.createElement('span');
+    el.className = 'm-label-sm';
+    el.textContent = text;
+    el.style.background = bg;
+    if (styleObj) Object.assign(el.style, styleObj);
+    return makePop(el, restDeg);
+  }
+
+  function makeBigLabel(text, bg, restDeg, withDot = false) {
+    const el = document.createElement('span');
+    el.className = 'm-label-lg';
+    el.textContent = text;
+    el.style.background = bg;
+    if (withDot) {
+      const dot = document.createElement('span');
+      dot.className = 'm-dot';
+      el.appendChild(dot);
+    }
+    return makePop(el, restDeg);
+  }
+
+  function makeObj(cls, cropKey, restDeg) {
+    const el = document.createElement('span');
+    el.className = `m-obj ${cls}`;
+    applyCrop(el, URLS.stickerSheet, CROPS[cropKey]);
+    return makePop(el, restDeg);
+  }
+
+  function makeSparkle() {
+    const el = document.createElement('span');
+    el.className = 'm-sparkle';
+    el.innerHTML = SPARKLE_SVG;
+    return makePop(el, 0);
+  }
+
+  // Build exact 10 manifesto items in order
+  {
+    // 1. Intro block
+    const intro = document.createElement('div');
+    intro.className = 'm-intro';
+    const row1 = document.createElement('div');
+    row1.className = 'm-intro-row';
+    row1.appendChild(makeWord('Designing', true));
+    row1.appendChild(makeWord('motion', false));
+
+    const row2 = document.createElement('div');
+    row2.className = 'm-intro-row';
+    row2.appendChild(makeWord('that', false));
+    row2.appendChild(makeWord('moves', false));
+    row2.appendChild(makeWord('people.', true));
+
+    intro.appendChild(
+      makeSmallLabel('motion studio', '#EFCEBE', -6, {
+        top: 'calc(-0.95 * 0.72 * var(--mfs))',
+        left: '0',
+      })
+    );
+    intro.appendChild(
+      makeSmallLabel('since the tide turned', '#EBC9AE', -4, {
+        top: 'calc(-1.1 * 0.72 * var(--mfs))',
+        left: 'calc(3.4 * 0.72 * var(--mfs))',
+      })
+    );
+    intro.appendChild(row1);
+    intro.appendChild(row2);
+    intro.appendChild(
+      makeSmallLabel('coast to coast', '#BAD9E6', 4, {
+        bottom: 'calc(-1 * 0.72 * var(--mfs))',
+        left: 'calc(0.6 * 0.72 * var(--mfs))',
+      })
+    );
+    mTrack.appendChild(intro);
+
+    // 2. Conch shell object, 1.25em wide, -12°
+    mTrack.appendChild(makeObj('m-conch-lg', 'conch', -12));
+
+    // 3. "Crafting" (grey)
+    mTrack.appendChild(makeWord('Crafting', true));
+
+    // 4. Vertical stack: "tidal" #DDAD95 (-8°, ink dot top-right) over "and immersive" #B0AEC6 (+6°)
+    const stack = document.createElement('div');
+    stack.className = 'm-stack';
+    stack.appendChild(makeBigLabel('tidal', '#DDAD95', -8, true));
+    stack.appendChild(makeSmallLabel('and immersive', '#B0AEC6', 6));
+    mTrack.appendChild(stack);
+
+    // 5. "animation" (grey) "experiences." (white)
+    mTrack.appendChild(makeWord('animation', true));
+    mTrack.appendChild(makeWord('experiences.', false));
+
+    // 6. Sparkle, pearl 0.8em
+    mTrack.appendChild(makeSparkle());
+    mTrack.appendChild(makeObj('m-pearl-md', 'pearl', 0));
+
+    // 7. "The" "ocean" "–"(grey) "is"(grey) "a"(grey)
+    mTrack.appendChild(makeWord('The', false));
+    mTrack.appendChild(makeWord('ocean', false));
+    mTrack.appendChild(makeWord('–', true));
+    mTrack.appendChild(makeWord('is', true));
+    mTrack.appendChild(makeWord('a', true));
+
+    // 8. Label "tidal" #EFCEBE (-8°), conch 1.05em (+10°), pearl 0.5em, sparkle, label "coastal" #B0AEC6 (+3°)
+    mTrack.appendChild(makeBigLabel('tidal', '#EFCEBE', -8));
+    mTrack.appendChild(makeObj('m-conch-md', 'conch', 10));
+    mTrack.appendChild(makeObj('m-pearl-sm', 'pearl', 0));
+    mTrack.appendChild(makeSparkle());
+    mTrack.appendChild(makeBigLabel('coastal', '#B0AEC6', 3));
+
+    // 9. "and"(grey) "a"(grey), label "drift" #BAD9E6 (-10°), capsule 1.05em (-8°)
+    mTrack.appendChild(makeWord('and', true));
+    mTrack.appendChild(makeWord('a', true));
+    mTrack.appendChild(makeBigLabel('drift', '#BAD9E6', -10));
+    mTrack.appendChild(makeObj('m-capsule', 'capsule', -8));
+
+    // 10. "atelier" "that" "brings" "brands," "stories," "and"(grey) "experiences" "to"(grey) "life"(grey) "through"(grey) "art," "design," "and"(grey) "technology." + 30vw spacer
+    const finalWords = [
+      ['atelier', false],
+      ['that', false],
+      ['brings', false],
+      ['brands,', false],
+      ['stories,', false],
+      ['and', true],
+      ['experiences', false],
+      ['to', true],
+      ['life', true],
+      ['through', true],
+      ['art,', false],
+      ['design,', false],
+      ['and', true],
+      ['technology.', false],
+    ];
+    for (const [txt, isMuted] of finalWords) {
+      mTrack.appendChild(makeWord(txt, isMuted));
+    }
+
+    const spacer = document.createElement('span');
+    spacer.className = 'm-spacer';
+    mTrack.appendChild(spacer);
+  }
+
+  /* =====================================================================
+   * 8. Catmull-Rom Paper Plane Path
+   * ===================================================================== */
+  const PLANE_WAYPOINTS = [
+    [0.33, -0.03, 0.73],
+    [0.45,  0.04, 0.71],
+    [0.60,  0.13, 0.65],
+    [0.70,  0.22, 0.55],
+    [0.80,  0.31, 0.44],
+    [0.87,  0.325, 0.475],
+    [0.93,  0.26, 0.48],
+    [1.00,  0.215, 0.45],
+    [1.07,  0.225, 0.515],
+    [1.15,  0.27, 0.52],
+  ];
+
+  function evalCatmullRom(pts, t) {
+    const n = pts.length;
+    if (t <= pts[0][0]) return [pts[0][1], pts[0][2]];
+    if (t >= pts[n - 1][0]) return [pts[n - 1][1], pts[n - 1][2]];
+
+    let seg = 0;
+    for (let i = 0; i < n - 1; i++) {
+      if (t >= pts[i][0] && t <= pts[i + 1][0]) {
+        seg = i;
+        break;
+      }
+    }
+
+    const p0 = pts[Math.max(0, seg - 1)];
+    const p1 = pts[seg];
+    const p2 = pts[seg + 1];
+    const p3 = pts[Math.min(n - 1, seg + 2)];
+    const u = (t - p1[0]) / Math.max(1e-5, p2[0] - p1[0]);
+    const u2 = u * u;
+    const u3 = u2 * u;
+
+    const interp = (v0, v1, v2, v3) =>
+      0.5 * (
+        2 * v1 +
+        (-v0 + v2) * u +
+        (2 * v0 - 5 * v1 + 4 * v2 - v3) * u2 +
+        (-v0 + 3 * v1 - 3 * v2 + v3) * u3
+      );
+
+    return [
+      interp(p0[1], p1[1], p2[1], p3[1]),
+      interp(p0[2], p1[2], p2[2], p3[2]),
+    ];
+  }
+
+  /* =====================================================================
+   * 9. Smooth Scrolling (Desktop Fine Pointer Only) & Anchor Jumps
+   * ===================================================================== */
+  const storyEl = document.getElementById('story');
+  const manifestoEl = document.getElementById('manifesto');
+
+  let ty = window.scrollY || 0;
+  let sy = ty;
+  let lastWheelTs = 0;
+
+  if (finePointer && !reducedMotion) {
+    window.addEventListener(
+      'wheel',
+      (e) => {
+        e.preventDefault();
+        let dy = e.deltaY;
+        if (e.deltaMode === 1) dy *= 32;
+        else if (e.deltaMode === 2) dy *= M.H;
+
+        const maxScroll = Math.max(0, document.documentElement.scrollHeight - M.H);
+        ty = clamp(ty + dy * 0.75, 0, maxScroll);
+        lastWheelTs = performance.now();
+        window.scrollTo(0, ty);
+      },
+      { passive: false }
+    );
+  }
+
+  function jumpToTarget(kind) {
+    const storyTop = storyEl.offsetTop;
+    const storyRange = Math.max(1, storyEl.offsetHeight - M.H);
+    let dest = 0;
+    if (kind === 'process') dest = storyTop + storyRange * 0.20;
+    else if (kind === 'product') dest = storyTop + storyRange * 0.74;
+    else if (kind === 'manifesto') dest = manifestoEl.offsetTop;
+    else dest = 0;
+
+    ty = dest;
+    lastWheelTs = 0;
+    window.scrollTo({ top: dest, behavior: reducedMotion ? 'auto' : 'smooth' });
+  }
+
+  document.querySelectorAll('[data-jump]').forEach((link) => {
+    link.addEventListener('click', (e) => {
+      e.preventDefault();
+      jumpToTarget(link.getAttribute('data-jump'));
+    });
+  });
+
+  /* =====================================================================
+   * 10. DOM References & Stateful Reveal Triggers
+   * ===================================================================== */
+  const navLogoEl = document.getElementById('nav-logo');
+  const navLinkEls = Array.from(document.querySelectorAll('.nav-link'));
+  const navCtaEl = document.getElementById('nav-cta');
+  const heroHeadlineEl = document.getElementById('hero-headline');
+  const planeEl = document.getElementById('plane');
+  const processEl = document.getElementById('process');
+  const processWordEls = Array.from(processEl.querySelectorAll('.pw'));
+  const processSubEl = document.getElementById('process-sub');
+  const processBtnWrapEl = document.getElementById('process-btn-wrap');
+  const skyEl = document.getElementById('sky');
+  const cameraWrapEl = document.getElementById('camera-wrap');
+  const skyTlWords = Array.from(document.querySelectorAll('#sky-tl .sw'));
+  const skyBrWords = Array.from(document.querySelectorAll('#sky-br .sw'));
+  const blackoutEl = document.getElementById('blackout');
+
+  let processRevealed = false;
+  let processRevealStart = 0;
+  let skyWordsRevealed = false;
+  let skyWordsStart = 0;
+  let skyDisp = 0;
+  let videoPlaying = false;
+
+  const loadStart = performance.now();
+  let lastFrameTs = loadStart;
+
+  function setActiveNav(p, inManifesto) {
+    let activeIdx = 0;
+    if (inManifesto) activeIdx = 5;
+    else if (p >= 0.62) activeIdx = 3;
+    else if (p >= 0.06) activeIdx = 1;
+    navLinkEls.forEach((el, idx) => {
+      el.classList.toggle('current', idx === activeIdx);
+    });
+  }
+
+  /* =====================================================================
+   * 11. Main Animation Loop
+   * ===================================================================== */
+  function updateLoadSequence(tSec) {
+    // Logo: 0.15 - 0.35
+    navLogoEl.style.opacity = String(eOutCubic(invLerp(0.15, 0.35, tSec)));
+
+    // Nav links: 0.20 + i*0.03 -> 0.42 + i*0.03
+    for (let i = 0; i < navLinkEls.length; i++) {
+      const a = 0.20 + i * 0.03;
+      const b = 0.42 + i * 0.03;
+      const k = eOutCubic(invLerp(a, b, tSec));
+      navLinkEls[i].style.opacity = String(k);
+      navLinkEls[i].style.transform = `translate3d(0, ${(1 - k) * 6}px, 0)`;
+    }
+
+    // View Collections CTA: 0.23 - 0.42 clip-path wipe open from right edge
+    const ctaK = eOutCubic(invLerp(0.23, 0.42, tSec));
+    navCtaEl.style.clipPath = `inset(0 0 0 ${(1 - ctaK) * 100}% round calc(12 * var(--n)))`;
+
+    // Headline + 7 pixel icons layout
+    const layout0 = getHeadlineLayoutAtStep(0);
+    const icon0TargetX = layout0.iconX[0];
+    const icon0TargetY = M.H * 0.41;
+
+    // Paper plane flight: 0.33 - 1.27, then shrink/fade 1.27 - 1.33
+    if (tSec < 0.33 || tSec > 1.34) {
+      planeEl.style.opacity = '0';
+    } else {
+      const pts = PLANE_WAYPOINTS.map(([tm, fx, fy]) => [tm, fx * M.W, fy * M.H]);
+      pts.push([1.27, icon0TargetX, icon0TargetY]);
+
+      const flightT = Math.min(tSec, 1.27);
+      const [px, py] = evalCatmullRom(pts, flightT);
+      const dtEps = 0.006;
+      const [pxPrev, pyPrev] = evalCatmullRom(pts, Math.max(0.33, flightT - dtEps));
+      const [pxNext, pyNext] = evalCatmullRom(pts, Math.min(1.27, flightT + dtEps));
+      const angleDeg = (Math.atan2(pyNext - pyPrev, pxNext - pxPrev) * 180) / Math.PI + 18;
+
+      let sc = 1;
+      let op = 1;
+      if (tSec < 0.38) {
+        op = invLerp(0.33, 0.38, tSec);
+      } else if (tSec > 1.27) {
+        const f = invLerp(1.27, 1.33, tSec);
+        sc = lerp(1, 0.6, f);
+        op = 1 - f;
+      }
+      planeEl.style.opacity = String(op);
+      planeEl.style.transform = `translate3d(${px}px, ${py}px, 0) rotate(${angleDeg}deg) scale(${sc})`;
+    }
+
+    // Morph steps (1.9s .. 5.2s)
+    const rawStep = (tSec - STEP_START) / STEP_DUR;
+    const totalChars = HEADLINE_TEXT.length;
+    const curStep = rawStep < 0 ? 0 : Math.min(totalChars, Math.floor(rawStep) + 1);
+    const prevStep = Math.max(0, curStep - 1);
+    const stepFrac = rawStep < 0 ? 0 : rawStep >= totalChars ? 1 : rawStep - Math.floor(rawStep);
+    const glide = eGlide(stepFrac);
+
+    const prevLayout = getHeadlineLayoutAtStep(prevStep);
+    const curLayout = getHeadlineLayoutAtStep(curStep);
+
+    const wordLeft = lerp(prevLayout.wordLeft, curLayout.wordLeft, glide);
+    heroWordsEl.style.transform = `translate3d(${wordLeft}px, -50%, 0)`;
+
+    // Reveal letters
+    for (let i = 0; i < totalChars; i++) {
+      const charStepStart = STEP_START + i * STEP_DUR;
+      const local = (tSec - charStepStart) / STEP_DUR;
+      if (local <= 0.32) {
+        heroCharEls[i].style.opacity = '0';
+        heroCharEls[i].style.clipPath = 'inset(0 100% 0 0)';
+      } else if (local >= 0.90) {
+        heroCharEls[i].style.opacity = '1';
+        heroCharEls[i].style.clipPath = 'inset(0 0% 0 0)';
+      } else {
+        const u = invLerp(0.32, 0.90, local);
+        heroCharEls[i].style.opacity = '1';
+        heroCharEls[i].style.clipPath = `inset(0 ${(1 - u) * 100}% 0 0)`;
+      }
+    }
+
+    // Pixel icons 0..6: pop-in and ink-stroke consumption
+    for (let j = 0; j < 7; j++) {
+      const el = pixelIconEls[j];
+      const consumeStep = ICON_CONSUME_STEP[j]; // 1-based step index
+      const ix = lerp(prevLayout.iconX[j], curLayout.iconX[j], glide);
+
+      // Before icon arrives
+      const appearAt = j === 0 ? 1.27 : 1.27 + (0.03 + (j - 1) * 0.07);
+      if (tSec < appearAt) {
+        el.style.opacity = '0';
+        el.style.transform = `translate3d(${ix}px, 0, 0) scale(0)`;
+        el.style.filter = '';
+        continue;
+      }
+
+      // Check if being consumed or already consumed
+      if (consumeStep > 0) {
+        const consumeStart = STEP_START + (consumeStep - 1) * STEP_DUR;
+        const cLocal = (tSec - consumeStart) / STEP_DUR;
+        if (cLocal >= 1) {
+          el.style.opacity = '0';
+          continue;
+        }
+        if (cLocal > 0) {
+          if (cLocal <= 0.45) {
+            const u = cLocal / 0.45;
+            const syI = lerp(1, 0.16, u);
+            const sxI = lerp(1, 1.25, u);
+            const rotI = lerp(0, -28, u);
+            const br = lerp(1, 0, u);
+            el.style.opacity = '1';
+            el.style.filter = `brightness(${br})`;
+            el.style.transform = `translate3d(${ix}px, 0, 0) rotate(${rotI}deg) scale(${sxI}, ${syI})`;
+          } else {
+            const u = (cLocal - 0.45) / 0.55;
+            const rotI = lerp(-28, -90, u);
+            el.style.opacity = String(1 - u);
+            el.style.filter = 'brightness(0)';
+            el.style.transform = `translate3d(${ix}px, 0, 0) rotate(${rotI}deg) scale(1.25, 0.16)`;
+          }
+          continue;
+        }
+      }
+
+      // Pop-in animation
+      if (j === 0) {
+        const op = invLerp(1.27, 1.33, tSec);
+        el.style.opacity = String(op);
+        el.style.filter = '';
+        el.style.transform = `translate3d(${ix}px, 0, 0) scale(1)`;
+      } else {
+        const dtPop = tSec - appearAt;
+        const sc = eBackOut(invLerp(0, 0.32, dtPop), 1.35);
+        const op = invLerp(0, 0.12, dtPop);
+        el.style.opacity = String(op);
+        el.style.filter = '';
+        el.style.transform = `translate3d(${ix}px, 0, 0) scale(${sc})`;
+      }
+    }
+  }
+
+  function updateProcessWords(nowSec) {
+    if (!processRevealed) {
+      for (const el of processWordEls) {
+        el.style.opacity = '0';
+        el.style.transform = 'translate3d(0, 0.35em, 0)';
+        el.style.filter = 'blur(6px)';
+      }
+      processSubEl.style.opacity = '0';
+      processSubEl.style.transform = 'translate3d(0, 8px, 0)';
+      processBtnWrapEl.style.opacity = '0';
+      processBtnWrapEl.style.transform = 'translate3d(0, 8px, 0)';
+      return;
+    }
+
+    const elapsed = nowSec - processRevealStart;
+    for (let i = 0; i < processWordEls.length; i++) {
+      const k = eOutCubic(invLerp(i * 0.11, i * 0.11 + 0.55, elapsed));
+      processWordEls[i].style.opacity = String(k);
+      processWordEls[i].style.transform = `translate3d(0, ${(1 - k) * 0.35}em, 0)`;
+      processWordEls[i].style.filter = `blur(${(1 - k) * 6}px)`;
+    }
+
+    const subK = eOutCubic(invLerp(0.7, 1.2, elapsed));
+    processSubEl.style.opacity = String(subK);
+    processSubEl.style.transform = `translate3d(0, ${(1 - subK) * 8}px, 0)`;
+
+    const btnK = eOutCubic(invLerp(0.85, 1.35, elapsed));
+    processBtnWrapEl.style.opacity = String(btnK);
+    processBtnWrapEl.style.transform = `translate3d(0, ${(1 - btnK) * 8}px, 0)`;
+  }
+
+  function updateSkyWords(nowSec) {
+    const all = [
+      [skyTlWords[0], 0.0],
+      [skyTlWords[1], 0.12],
+      [skyTlWords[2], 0.24],
+      [skyBrWords[0], 0.45],
+      [skyBrWords[1], 0.57],
+      [skyBrWords[2], 0.69],
+      [skyBrWords[3], 0.81],
+    ];
+
+    if (!skyWordsRevealed) {
+      for (const [el] of all) {
+        if (!el) continue;
+        el.style.opacity = '0';
+        el.style.transform = 'translate3d(0, 0.3em, 0)';
+        el.style.filter = 'blur(6px)';
+      }
+      return;
+    }
+
+    const elapsed = nowSec - skyWordsStart;
+    for (const [el, start] of all) {
+      if (!el) continue;
+      const k = eOutCubic(invLerp(start, start + 0.6, elapsed));
+      el.style.opacity = String(k);
+      el.style.transform = `translate3d(0, ${(1 - k) * 0.3}em, 0)`;
+      el.style.filter = `blur(${(1 - k) * 6}px)`;
+    }
+  }
+
+  function tick(now) {
+    const dt = Math.min(50, Math.max(1, now - lastFrameTs));
+    lastFrameTs = now;
+    const tSec = (now - loadStart) / 1000;
+    const nowSec = now / 1000;
+
+    if (reducedMotion) {
+      // Static end state for reduced motion
+      for (let i = 0; i < 6; i++) {
+        const [x, y, rot, sc, op] = poseFan(i);
+        cardEls[i].style.opacity = String(op);
+        cardEls[i].style.transform = `translate3d(${x}px, ${y * 0.6}px, 0) rotate(${rot}deg) scale(${sc})`;
+      }
+      for (let i = 6; i < 12; i++) cardEls[i].style.opacity = '0';
+      return;
+    }
+
+    // Sync smoothed scroll value sy
+    const realY = window.scrollY || 0;
+    if (!finePointer) {
+      ty = realY;
+      sy = realY;
+    } else {
+      if (now - lastWheelTs > 250) {
+        ty = realY;
+      }
+      const alpha = 1 - Math.pow(1 - 0.06, dt / 16.67);
+      sy += (ty - sy) * alpha;
+      if (Math.abs(ty - sy) < 0.05) sy = ty;
+    }
+
+    // Run load sequence (nav, plane, pixel icons -> Tides in Motion)
+    updateLoadSequence(tSec);
+
+    // Story scroll progress p
+    const storyTop = storyEl.offsetTop;
+    const storyRange = Math.max(1, storyEl.offsetHeight - M.H);
+    const p = clamp((sy - storyTop) / storyRange, 0, 1);
+
+    // Hero headline fade before it reaches the nav
+    const navH = 86 * M.n;
+    const headlineTop = M.H * 0.41 - sy;
+    const heroFade = invLerp(navH + 0.55 * M.hfs, navH + 1.9 * M.hfs, headlineTop);
+    heroHeadlineEl.style.opacity = String(heroFade);
+
+    // Process block fade & one-time reveal
+    if (p < 0.05) {
+      processEl.style.opacity = '0';
+      processEl.style.visibility = 'hidden';
+      if (processRevealed) {
+        processRevealed = false;
+      }
+    } else {
+      processEl.style.visibility = 'visible';
+      const procFade = invLerp(0.05, 0.075, p);
+      processEl.style.opacity = String(procFade);
+      if (p > 0.078 && !processRevealed) {
+        processRevealed = true;
+        processRevealStart = nowSec;
+      }
+    }
+    updateProcessWords(nowSec);
+
+    // Target poses for 12 cards
+    const wheelProgress = eInOut(invLerp(0.41, 0.57, p));
+    const wheelRotSlots = -3 * wheelProgress;
+    const cardsTarget = new Array(12);
+
+    for (let i = 0; i < 12; i++) {
+      let target;
+      if (p <= 0.004) {
+        // Fan with load rise animation for cards 0..5
+        const fan = poseFan(i);
+        if (i <= 5) {
+          const riseStart = CARD_RISE_START[i];
+          const u = invLerp(riseStart, riseStart + 0.7, tSec);
+          if (u <= 0) {
+            target = [fan[0], M.H + M.cw * 1.2, fan[2] + 8, 1, 0];
+          } else {
+            const b = eBackOut(u, 1.15);
+            target = [
+              fan[0],
+              lerp(M.H + M.cw * 1.2, fan[1], b),
+              lerp(fan[2] + 8, fan[2], b),
+              1,
+              invLerp(0, 0.12, u),
+            ];
+          }
+        } else {
+          target = fan;
+        }
+      } else if (p < 0.21) {
+        const k = eInOut(invLerp(0.004, 0.085, p));
+        target = blendPose(poseFan(i), poseScatter(i), k);
+      } else if (p < 0.31) {
+        const k = eInOut(invLerp(0.21, 0.31, p));
+        target = blendPose(poseScatter(i), posePile(i), k);
+      } else if (p < 0.41) {
+        const k = eGlide(invLerp(0.31, 0.41, p));
+        target = blendPose(posePile(i), poseWheel(i, 0), k);
+      } else {
+        target = poseWheel(i, wheelRotSlots);
+      }
+      cardsTarget[i] = target;
+    }
+
+    // Apply per-card inertia (direct at p ≈ 0 so load animation has zero lag)
+    const directMode = p <= 0.004 || !cardsInitialized;
+    let allSettled = true;
+
+    for (let i = 0; i < 12; i++) {
+      const tgt = cardsTarget[i];
+      const cur = cardCur[i];
+
+      if (directMode) {
+        cur[0] = tgt[0];
+        cur[1] = tgt[1];
+        cur[2] = tgt[2];
+        cur[3] = tgt[3];
+        cur[4] = tgt[4];
+      } else {
+        // Prevent wrapped hidden wheel cards from visibly streaking across the screen
+        if (p >= 0.41 && tgt[4] === 0 && cur[4] < 0.05) {
+          cur[0] = tgt[0];
+          cur[1] = tgt[1];
+          cur[2] = tgt[2];
+          cur[3] = tgt[3];
+          cur[4] = 0;
+        } else {
+          const w = 0.055 + (i % 4) * 0.008;
+          const k = 1 - Math.pow(1 - w, dt / 16.67);
+          cur[0] += (tgt[0] - cur[0]) * k;
+          cur[1] += (tgt[1] - cur[1]) * k;
+          cur[2] += (tgt[2] - cur[2]) * k;
+          cur[3] += (tgt[3] - cur[3]) * k;
+          cur[4] += (tgt[4] - cur[4]) * k;
+        }
+      }
+
+      if (
+        Math.abs(cur[0] - tgt[0]) > 3 ||
+        Math.abs(cur[1] - tgt[1]) > 3 ||
+        Math.abs(cur[2] - tgt[2]) > 1
+      ) {
+        allSettled = false;
+      }
+
+      const el = cardEls[i];
+      if (cur[4] < 0.005) {
+        el.style.opacity = '0';
+      } else {
+        el.style.opacity = String(clamp(cur[4], 0, 1));
+        el.style.transform = `translate3d(${cur[0]}px, ${cur[1]}px, 0) rotate(${cur[2]}deg) scale(${cur[3]})`;
+      }
+    }
+    cardsInitialized = true;
+
+    // Sky panel gating (.62 -> .74)
+    const wheelDone = wheelProgress >= 0.999;
+    const skyAllowed = p >= 0.62 && wheelDone && (allSettled || skyDisp > 0.02);
+    const skyTarget = skyAllowed ? invLerp(0.62, 0.74, p) : 0;
+    const skyAlpha = 1 - Math.pow(1 - 0.09, dt / 16.67);
+    skyDisp += (skyTarget - skyDisp) * skyAlpha;
+    if (skyTarget === 0 && skyDisp < 0.003) skyDisp = 0;
+    if (skyTarget === 1 && skyDisp > 0.997) skyDisp = 1;
+
+    if (skyDisp <= 0.001) {
+      skyEl.style.visibility = 'hidden';
+      if (videoPlaying) {
+        skyVideoEl.pause();
+        videoPlaying = false;
+      }
+      if (skyWordsRevealed) {
+        skyWordsRevealed = false;
+      }
+      blackoutEl.style.opacity = '0';
+    } else {
+      skyEl.style.visibility = 'visible';
+      if (!videoPlaying) {
+        skyVideoEl.playbackRate = 0.6;
+        const playPromise = skyVideoEl.play();
+        if (playPromise && typeof playPromise.catch === 'function') {
+          playPromise.catch(() => {});
+        }
+        videoPlaying = true;
+      }
+
+      const easedSky = eInOut(skyDisp);
+      const startTop = M.mob ? 36 : 28;
+      const startBot = M.mob ? 48 : 52;
+      const startSide = M.mob ? 29 : 41.5;
+
+      const topPct = lerp(startTop, 0, easedSky);
+      const botPct = lerp(startBot, 0, easedSky);
+      const sidePct = lerp(startSide, 0, easedSky);
+      const radPx = lerp(14, 0, easedSky);
+
+      skyEl.style.clipPath = `inset(${topPct}% ${sidePct}% ${botPct}% ${sidePct}% round ${radPx}px)`;
+
+      const bgScale = lerp(1.18, 1, easedSky);
+      skyPlateEl.style.transform = `scale(${bgScale})`;
+      skyVideoEl.style.transform = `scale(${bgScale})`;
+
+      // Sky words trigger once panel is full
+      if (skyDisp >= 0.985 && !skyWordsRevealed) {
+        skyWordsRevealed = true;
+        skyWordsStart = nowSec;
+      } else if (skyDisp < 0.85 && skyWordsRevealed) {
+        skyWordsRevealed = false;
+      }
+
+      // Camera scale, yaw (.74 -> .88), bob, and lens zoom (.88 -> .97)
+      const baseCamScale = lerp(0.5, 1, easedSky);
+      const yawT = invLerp(0.74, 0.88, p);
+      const yawDeg = lerp(-10, 10, yawT);
+      const bobY = Math.sin(nowSec * 1.6) * 6 * M.n * (p >= 0.74 && p <= 0.92 ? 1 : easedSky);
+
+      const rawQ = Math.pow(invLerp(0.88, 0.97, p), 1.6);
+      const panelGate = invLerp(0.90, 1.0, skyDisp);
+      const q = rawQ * panelGate;
+      const zoomScale = 1 + q * q * 28;
+      const totalCamScale = baseCamScale * zoomScale;
+
+      cameraWrapEl.style.transform =
+        `perspective(900px) translate3d(0, ${bobY}px, 0) rotateY(${yawDeg}deg) scale(${totalCamScale})`;
+
+      // Blackout fades in over q: .45 -> .85
+      const blk = invLerp(0.45, 0.85, q);
+      blackoutEl.style.opacity = String(blk);
+    }
+    updateSkyWords(nowSec);
+
+    // Manifesto horizontal scroll (950vh)
+    const mTop = manifestoEl.offsetTop;
+    const mRange = Math.max(1, manifestoEl.offsetHeight - M.H);
+    const mp = clamp((sy - mTop) / mRange, 0, 1);
+
+    const startX = M.mob ? M.W * 0.08 : M.W * 0.06;
+    const trackW = mTrack.scrollWidth;
+    const endX = -(trackW - M.W * 0.9);
+    const curTrackX = lerp(startX, endX, mp);
+    mTrack.style.transform = `translate3d(${curTrackX}px, -50%, 0)`;
+
+    // Reveal manifesto items once left edge passes W*.86 (mobile .92) and manifesto within 20% of viewport
+    const mRect = manifestoEl.getBoundingClientRect();
+    const manifestoNear = mRect.top <= M.H * 1.2 && mRect.bottom >= -M.H * 0.2;
+    const triggerX = M.W * (M.mob ? 0.92 : 0.86);
+
+    for (const item of mRevealItems) {
+      if (!item.revealed && manifestoNear) {
+        const rect = item.el.getBoundingClientRect();
+        if (rect.left <= triggerX) {
+          item.revealed = true;
+          item.startTime = nowSec;
+        }
+      }
+
+      if (item.revealed) {
+        const elapsed = nowSec - item.startTime;
+        if (item.type === 'word') {
+          for (let c = 0; c < item.chars.length; c++) {
+            const k = eOutCubic(invLerp(c * 0.035, c * 0.035 + 0.5, elapsed));
+            const chEl = item.chars[c];
+            chEl.style.opacity = String(k);
+            chEl.style.transform = `translate3d(0, ${(1 - k) * 0.55}em, 0) rotate(${(1 - k) * 14}deg)`;
+          }
+        } else {
+          const u = invLerp(0.12, 0.62, elapsed);
+          if (u <= 0) {
+            item.el.style.opacity = '0';
+          } else {
+            const sc = eBackOut(u, 1.15);
+            const rot = lerp(-14, item.restDeg, eOutCubic(u));
+            item.el.style.opacity = String(invLerp(0, 0.25, u));
+            item.el.style.transform = `scale(${sc}) rotate(${rot}deg)`;
+          }
+        }
+      }
+    }
+
+    // Dark nav state at p > 0.985 or inside manifesto
+    const inManifesto = sy >= mTop - M.H * 0.05;
+    document.body.classList.toggle('dark-nav', p > 0.985 || inManifesto);
+    setActiveNav(p, inManifesto);
+
+    requestAnimationFrame(tick);
+  }
+
+  /* =====================================================================
+   * 12. Init & Resize Handling
+   * ===================================================================== */
+  function init() {
+    computeMetrics();
+    measureHeadline();
+
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => {
+        computeMetrics();
+        measureHeadline();
+      });
+    }
+
+    requestAnimationFrame(tick);
+  }
+
+  window.addEventListener('resize', () => {
+    computeMetrics();
+    measureHeadline();
+  });
+
+  init();
+})();
+</script>
+</body>
+</html>
