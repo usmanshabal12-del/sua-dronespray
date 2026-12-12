@@ -17,6 +17,7 @@ import {
 import { AppShell } from '@/components/AppShell';
 import { CardListSkeleton } from '@/components/Skeletons';
 import { EmptyState } from '@/components/EmptyState';
+import MissionSlipButton from '@/components/MissionSlipButton';
 import { useAuth } from '@/components/AuthProvider';
 import {
   useLanguage,
@@ -166,11 +167,10 @@ export default function HistoryPage() {
               setTab('missions');
               setPage(1);
             }}
-            className={`min-h-[40px] px-4 rounded-sm font-label text-label-sm inline-flex items-center gap-1.5 transition-colors ${
-              tab === 'missions'
-                ? 'bg-forest-green text-on-forest-green'
-                : 'text-light-on-surface hover:bg-white'
-            }`}
+            className={`min-h-[40px] px-4 rounded-sm font-label text-label-sm inline-flex items-center gap-1.5 transition-colors ${tab === 'missions'
+              ? 'bg-forest-green text-on-forest-green'
+              : 'text-light-on-surface hover:bg-white'
+              }`}
           >
             <Wind className="w-4 h-4" />
             <span>{isUrdu ? 'اسپرے مشنز' : 'Spray Missions'}</span>
@@ -181,11 +181,10 @@ export default function HistoryPage() {
               setTab('scans');
               setPage(1);
             }}
-            className={`min-h-[40px] px-4 rounded-sm font-label text-label-sm inline-flex items-center gap-1.5 transition-colors ${
-              tab === 'scans'
-                ? 'bg-forest-green text-on-forest-green'
-                : 'text-light-on-surface hover:bg-white'
-            }`}
+            className={`min-h-[40px] px-4 rounded-sm font-label text-label-sm inline-flex items-center gap-1.5 transition-colors ${tab === 'scans'
+              ? 'bg-forest-green text-on-forest-green'
+              : 'text-light-on-surface hover:bg-white'
+              }`}
           >
             <ScanLine className="w-4 h-4" />
             <span>{isUrdu ? 'فصل اسکینز' : 'Crop Scans'}</span>
@@ -216,12 +215,11 @@ export default function HistoryPage() {
                   ? 'کھیت، فصل یا کیمیکل تلاش کریں...'
                   : 'Search field, crop, chemical, active ingredient...'
                 : isUrdu
-                ? 'کھیت، فصل یا تشخیص شدہ بیماری تلاش کریں...'
-                : 'Search field, crop, diagnosed issue...'
+                  ? 'کھیت، فصل یا تشخیص شدہ بیماری تلاش کریں...'
+                  : 'Search field, crop, diagnosed issue...'
             }
-            className={`w-full min-h-[44px] ${
-              isUrdu ? 'pr-10 pl-3' : 'pl-10 pr-3'
-            } rounded-md bg-light-surface-container-low border border-light-outline-variant focus:border-forest-green outline-none text-body-md`}
+            className={`w-full min-h-[44px] ${isUrdu ? 'pr-10 pl-3' : 'pl-10 pr-3'
+              } rounded-md bg-light-surface-container-low border border-light-outline-variant focus:border-forest-green outline-none text-body-md`}
           />
         </label>
 
@@ -321,13 +319,12 @@ export default function HistoryPage() {
                           {m.fieldName}
                         </h2>
                         <span
-                          className={`px-2.5 py-0.5 rounded-full font-label text-label-sm border ${
-                            m.decision === 'GO'
-                              ? 'bg-success-container text-on-success-container border-forest-green/40'
-                              : m.decision === 'WAIT'
+                          className={`px-2.5 py-0.5 rounded-full font-label text-label-sm border ${m.decision === 'GO'
+                            ? 'bg-success-container text-on-success-container border-forest-green/40'
+                            : m.decision === 'WAIT'
                               ? 'bg-warning-container text-on-warning-container border-warning/40'
                               : 'bg-light-error-container text-light-on-error-container border-light-error/40'
-                          }`}
+                            }`}
                         >
                           {m.decision.replace('_', '-')}
                         </span>
@@ -385,11 +382,10 @@ export default function HistoryPage() {
 
                   <div
                     dir={showUrdu ? 'rtl' : 'ltr'}
-                    className={`p-3.5 rounded-lg border ${
-                      showUrdu
-                        ? 'bg-success-container/40 border-forest-green/30 text-light-on-surface urdu-text text-base'
-                        : 'bg-light-surface-container border-transparent text-light-on-surface font-body text-body-md'
-                    }`}
+                    className={`p-3.5 rounded-lg border ${showUrdu
+                      ? 'bg-success-container/40 border-forest-green/30 text-light-on-surface urdu-text text-base'
+                      : 'bg-light-surface-container border-transparent text-light-on-surface font-body text-body-md'
+                      }`}
                   >
                     {summaryText}
                   </div>
@@ -409,7 +405,7 @@ export default function HistoryPage() {
                     >
                       <CheckCircle2 className="w-4 h-4" />
                       <span>{isUrdu ? 'مکمل نشان زد کریں' : 'Mark Completed'}</span>
-                    </button>
+                    </button><MissionSlipButton mission={m} />
                     <button
                       type="button"
                       disabled={m.status === 'cancelled'}
@@ -477,11 +473,10 @@ export default function HistoryPage() {
                     </p>
                     <p
                       dir="rtl"
-                      className={`urdu-text p-3 rounded-md border ${
-                        isUrdu
-                          ? 'text-base bg-success-container/50 border-forest-green/40 text-light-on-surface'
-                          : 'text-sm bg-light-surface-container border-transparent text-light-on-surface-variant'
-                      }`}
+                      className={`urdu-text p-3 rounded-md border ${isUrdu
+                        ? 'text-base bg-success-container/50 border-forest-green/40 text-light-on-surface'
+                        : 'text-sm bg-light-surface-container border-transparent text-light-on-surface-variant'
+                        }`}
                     >
                       {urduAdvice}
                     </p>
@@ -496,11 +491,10 @@ export default function HistoryPage() {
                     <button
                       type="button"
                       onClick={() => submitScanFeedback(s._id, true)}
-                      className={`min-h-[36px] px-3 rounded-md border text-label-sm font-label inline-flex items-center gap-1 ${
-                        s.wasAccurate === true
-                          ? 'bg-forest-green text-white border-forest-green'
-                          : 'bg-light-surface-container-low border-light-outline-variant'
-                      }`}
+                      className={`min-h-[36px] px-3 rounded-md border text-label-sm font-label inline-flex items-center gap-1 ${s.wasAccurate === true
+                        ? 'bg-forest-green text-white border-forest-green'
+                        : 'bg-light-surface-container-low border-light-outline-variant'
+                        }`}
                     >
                       <ThumbsUp className="w-3.5 h-3.5" />
                       {isUrdu ? 'جی ہاں' : 'Yes'}
@@ -508,11 +502,10 @@ export default function HistoryPage() {
                     <button
                       type="button"
                       onClick={() => submitScanFeedback(s._id, false)}
-                      className={`min-h-[36px] px-3 rounded-md border text-label-sm font-label inline-flex items-center gap-1 ${
-                        s.wasAccurate === false
-                          ? 'bg-light-error text-white border-light-error'
-                          : 'bg-light-surface-container-low border-light-outline-variant'
-                      }`}
+                      className={`min-h-[36px] px-3 rounded-md border text-label-sm font-label inline-flex items-center gap-1 ${s.wasAccurate === false
+                        ? 'bg-light-error text-white border-light-error'
+                        : 'bg-light-surface-container-low border-light-outline-variant'
+                        }`}
                     >
                       <ThumbsDown className="w-3.5 h-3.5" />
                       {isUrdu ? 'نہیں' : 'No'}
