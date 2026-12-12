@@ -15,7 +15,7 @@
   - Calls Google Gemini (`maxOutputTokens: 800`, strict `zod` schema validation) to return `GO` / `WAIT` / `NO_GO`, optimal windows, drift/wash-off risks, exact tank-mix sorties, and bilingual **English / اردو** summaries.
 - **Crop Stress Vision Scanner (`/crop-scanner`):**
   - Client-side **HTML5 Canvas compression** (max width `1024px`, JPEG `<= 250KB`) before upload; strict server MIME type and `< 2MB` validation.
-  - Uploads images to **Cloudinary** and runs **`gemini-2.5-flash` vision + `zod` schema** diagnostics (`issueName`, `confidence`, `severity`, `sprayStrategy`, `treatmentSteps`, `urduAdvice`).
+  - Uploads images to **Cloudinary** and runs **`gemini-3.5-flash-lite` vision + `zod` schema** diagnostics (`issueName`, `confidence`, `severity`, `sprayStrategy`, `treatmentSteps`, `urduAdvice`).
   - Automatic low-confidence prompt when `confidence < 0.60`, plus Yes/No accuracy feedback (`wasAccurate`).
 - **Per-User Daily AI Rate Limit:** Strictly enforces **15 combined AI calls/day** (Spray Plans + Crop Scans) counted directly from MongoDB.
 - **Operations Dashboard (`/dashboard`):** KPI cards (Total Acres Covered, Drone Sorties Logged, Bad-Weather Sprays Avoided, Total Scans) and interactive **Recharts** visualizations.
@@ -47,7 +47,7 @@ Required variables (see `.env.example`):
 | `MONGODB_URI` | MongoDB Atlas connection string |
 | `JWT_SECRET` | Random secret (minimum 16+ characters) used to sign `sua_token` JWTs |
 | `GEMINI_API_KEY` | Google AI Studio / Gemini API key |
-| `GEMINI_MODEL` | Gemini model ID (default: `gemini-2.5-flash`) |
+| `GEMINI_MODEL` | Gemini model ID (default: `gemini-3.5-flash-lite`) |
 | `OPENWEATHER_API_KEY` | OpenWeatherMap 5-day/3-hour forecast API key |
 | `CLOUDINARY_CLOUD_NAME` | Cloudinary cloud name |
 | `CLOUDINARY_API_KEY` | Cloudinary API key |

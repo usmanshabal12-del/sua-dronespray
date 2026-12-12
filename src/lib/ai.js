@@ -1,6 +1,7 @@
 import { GoogleGenAI } from '@google/genai';
 import { z } from 'zod';
 
+const DEFAULT_GEMINI_MODEL = 'gemini-3.5-flash-lite';
 const MAX_OUTPUT_TOKENS = 800;
 
 function getAiClient() {
@@ -98,7 +99,7 @@ export async function generateSprayDecision({
   recentMissions,
 }) {
   const ai = getAiClient();
-  const model = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
+  const model = process.env.GEMINI_MODEL || DEFAULT_GEMINI_MODEL;
 
   const baseline = computeTankMixBaseline({
     areaAcres: field.areaAcres,
@@ -185,7 +186,7 @@ Return ONLY a raw JSON object with these exact keys:
 }
 
 /**
- * Analyzes a crop leaf image with gemini-2.5-flash vision + strict Zod schema.
+ * Analyzes a crop leaf image with Gemini vision (GEMINI_MODEL / gemini-3.5-flash-lite) + strict Zod schema.
  */
 export async function analyzeCropLeafImage({
   imageBuffer,
@@ -194,7 +195,7 @@ export async function analyzeCropLeafImage({
   fieldName,
 }) {
   const ai = getAiClient();
-  const visionModel = 'gemini-2.5-flash';
+  const visionModel = process.env.GEMINI_MODEL || DEFAULT_GEMINI_MODEL;
 
   const prompt = `You are an expert agronomist and agricultural drone vision diagnostician (SUA DroneSpray AI).
 Inspect this crop leaf/canopy photo${cropType ? ` (reported crop: ${cropType})` : ''}${fieldName ? ` from field "${fieldName}"` : ''}.

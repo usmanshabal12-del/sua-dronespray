@@ -272,7 +272,7 @@ export default function DashboardPage() {
                     ? isUrdu
                       ? `${stats.kpis.accuracyRate}% تصدیق شدہ درستگی`
                       : `${stats.kpis.accuracyRate}% verified pilot accuracy`
-                    : 'Gemini 2.5 Flash Vision'}
+                    : 'Gemini 3.5 Flash Lite Vision'}
                 </span>
               </div>
             </article>

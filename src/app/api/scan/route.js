@@ -134,7 +134,7 @@ export async function POST(request) {
       }
     }
 
-    // Upload image to Cloudinary + analyze with Gemini 2.5 Flash Vision
+    // Upload image to Cloudinary + analyze with Gemini 3.5 Flash Lite Vision
     const [cloudinaryAsset, visionResult] = await Promise.all([
       uploadCropImageToCloudinary(buffer, mimeType, authUser.userId),
       analyzeCropLeafImage({

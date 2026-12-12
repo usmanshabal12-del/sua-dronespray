@@ -406,7 +406,7 @@ export default function LandingPage() {
                 <p className={isUrdu ? 'urdu-text text-sm text-light-on-surface-variant' : 'font-body text-body-md text-light-on-surface-variant'}>
                   {isUrdu
                     ? 'پتے کی تصویر اپ لوڈ کریں اور فوری AI بیماری کی تشخیص، اسپرے حکمت عملی اور اردو مشورہ حاصل کریں۔'
-                    : 'Client-compressed leaf photos analyzed by Gemini 2.5 Flash vision for disease diagnosis, confidence gates, spot/full-field spray strategy, and Urdu guidance.'}
+                    : 'Client-compressed leaf photos analyzed by Gemini 3.5 Flash Lite vision for disease diagnosis, confidence gates, spot/full-field spray strategy, and Urdu guidance.'}
                 </p>
               </div>
               <div className="flex items-center gap-1.5 text-forest-green font-label text-label-lg pt-gutter-sm border-t border-light-outline-variant">

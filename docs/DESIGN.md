@@ -98,7 +98,7 @@ flowchart LR
 ### Pipeline B: Crop Stress Vision Scanner (`POST /api/scan`)
 1. **Client-Side Compression:** Browser resizes photo via HTML5 Canvas (`maxWidth: 1024px`) and iteratively adjusts JPEG quality until payload `<= 250KB`.
 2. **Server Validation:** Verifies MIME type (`image/jpeg`, `image/png`, `image/webp`) and strict size `< 2MB`, plus daily AI cap (`< 15`).
-3. **Parallel Cloud + Vision Execution:** Uploads image to Cloudinary (`src/lib/cloudinary.js`) and analyzes inline image bytes with `gemini-2.5-flash` (`maxOutputTokens: 800`).
+3. **Parallel Cloud + Vision Execution:** Uploads image to Cloudinary (`src/lib/cloudinary.js`) and analyzes inline image bytes with `gemini-3.5-flash-lite` (`maxOutputTokens: 800`).
 4. **Validation & Safety Gate:** Validates JSON with `CropVisionSchema` (`zod`), saves `CropScan`, and flags `lowConfidence: confidence < 0.60` so the UI prompts the user to retake a closer, well-lit photo.
 
 ---
@@ -118,7 +118,7 @@ flowchart LR
 | `POST /api/spray` | Required | Run 48h Weather + Resistance + Gemini Pre-Flight Spray Decision |
 | `PATCH/DELETE /api/spray/[id]` | Required | Mark mission `completed` / `cancelled` / `planned`, or delete |
 | `GET /api/scan` | Required | Paginated, searchable, filterable Crop Scans |
-| `POST /api/scan` | Required | Validate image, upload to Cloudinary, run Gemini 2.5 Flash Vision |
+| `POST /api/scan` | Required | Validate image, upload to Cloudinary, run Gemini 3.5 Flash Lite Vision |
 | `PATCH /api/scan/[id]/feedback` | Required | Record Yes/No accuracy feedback (`wasAccurate`) |
 | `GET /api/stats` | Required | Dashboard KPIs, 7-day Recharts data, decision & stress breakdowns |
 | `GET/POST /api/seed` | Public | Idempotently seeds demo account (`evaluator@sua.pk` / `Test1234!`) with 3 fields, 4 missions, and 3 crop scans |

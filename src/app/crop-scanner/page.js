@@ -245,14 +245,14 @@ export default function CropScannerPage() {
             }
           >
             {isUrdu
-              ? 'پتے کی تصویر اپ لوڈ کریں اور جیمنی 2.5 فلیش AI سے بیماری کی تشخیص، اسپرے حکمت عملی اور اردو مشورہ حاصل کریں۔'
-              : 'Capture or upload a leaf photo for Gemini 2.5 Flash disease detection, spray strategy, and Urdu guidance.'}
+              ? 'پتے کی تصویر اپ لوڈ کریں اور جیمنی 3.5 فلیش لائٹ AI سے بیماری کی تشخیص، اسپرے حکمت عملی اور اردو مشورہ حاصل کریں۔'
+              : 'Capture or upload a leaf photo for Gemini 3.5 Flash Lite disease detection, spray strategy, and Urdu guidance.'}
           </p>
         </div>
 
         <span className="inline-flex self-start items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-light-surface-container text-light-on-surface font-label text-label-sm border border-light-outline-variant">
           <Sparkles className="w-4 h-4 text-forest-green" aria-hidden="true" />
-          <span>Gemini 2.5 Flash Vision</span>
+          <span>Gemini 3.5 Flash Lite Vision</span>
         </span>
       </div>
 
