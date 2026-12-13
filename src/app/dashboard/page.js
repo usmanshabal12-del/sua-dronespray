@@ -25,10 +25,11 @@ import {
   Pie,
   Cell,
 } from 'recharts';
+import { motion } from 'framer-motion';
 import { AppShell } from '@/components/AppShell';
 import { DashboardSkeleton } from '@/components/Skeletons';
 import { EmptyState } from '@/components/EmptyState';
-import { FadeUp, StaggerContainer, StaggerItem } from '@/components/MotionPrimitives';
+import { FadeIn } from '@/components/MotionVisuals';
 import { useAuth } from '@/components/AuthProvider';
 import { useLanguage } from '@/context/LanguageContext';
 
@@ -149,23 +150,27 @@ export default function DashboardPage() {
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-gutter-sm">
-          <button
+        <FadeIn delay={0.05} y={12} className="flex flex-wrap items-center gap-gutter-sm">
+          <motion.button
             type="button"
+            whileHover={{ y: -1 }}
+            whileTap={{ scale: 0.98 }}
             onClick={loadStats}
             className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 rounded-md border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container transition-colors font-label text-label-lg"
           >
             <RefreshCw className="w-4 h-4" aria-hidden="true" />
             <span>{isUrdu ? 'تازہ کریں' : 'Refresh'}</span>
-          </button>
-          <Link
-            href="/spray-planner"
-            className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 rounded-md bg-forest-green text-on-forest-green hover:bg-slate-dark transition-colors font-label text-label-lg"
-          >
-            <Wind className="w-4 h-4" aria-hidden="true" />
-            <span>{isUrdu ? 'اسپرے چیک شروع کریں' : 'Start Spray Check'}</span>
-          </Link>
-        </div>
+          </motion.button>
+          <motion.div whileHover={{ y: -1 }} whileTap={{ scale: 0.98 }}>
+            <Link
+              href="/spray-planner"
+              className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 rounded-md bg-forest-green text-on-forest-green hover:bg-slate-dark transition-colors font-label text-label-lg"
+            >
+              <Wind className="w-4 h-4" aria-hidden="true" />
+              <span>{isUrdu ? 'اسپرے چیک شروع کریں' : 'Start Spray Check'}</span>
+            </Link>
+          </motion.div>
+        </FadeIn>
       </div>
 
       {error && (
@@ -180,16 +185,19 @@ export default function DashboardPage() {
       ) : !stats ? null : (
         <>
           {/* 4 KPI Cards */}
-          <StaggerContainer
-            stagger={0.08}
-            delayChildren={0.03}
+          <section
             dir={isUrdu ? 'rtl' : 'ltr'}
             aria-label="Key Performance Metrics"
             className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-gutter-md items-stretch"
           >
             {/* KPI 1: Total Acres Covered */}
-            <StaggerItem className="h-full">
-              <article className="h-full bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-lg shadow-card flex flex-col justify-between gap-gutter-md">
+            <FadeIn delay={0} y={20} className="h-full">
+              <motion.article
+                whileHover={{ y: -2 }}
+                whileTap={{ scale: 0.98 }}
+                transition={{ duration: 0.2 }}
+                className="h-full bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-lg shadow-card flex flex-col justify-between gap-gutter-md"
+              >
                 <header className="flex items-center justify-between gap-2">
                   <h2 className="font-label text-label-lg text-light-on-surface-variant">
                     {isUrdu ? 'کل اسپرے شدہ رقبہ' : 'Total Acres Covered'}
@@ -208,12 +216,17 @@ export default function DashboardPage() {
                       : `Across ${stats.kpis.totalFields} registered field${stats.kpis.totalFields === 1 ? '' : 's'}`}
                   </span>
                 </div>
-              </article>
-            </StaggerItem>
+              </motion.article>
+            </FadeIn>
 
             {/* KPI 2: Drone Sorties Logged */}
-            <StaggerItem className="h-full">
-              <article className="h-full bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-lg shadow-card flex flex-col justify-between gap-gutter-md">
+            <FadeIn delay={0.08} y={20} className="h-full">
+              <motion.article
+                whileHover={{ y: -2 }}
+                whileTap={{ scale: 0.98 }}
+                transition={{ duration: 0.2 }}
+                className="h-full bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-lg shadow-card flex flex-col justify-between gap-gutter-md"
+              >
                 <header className="flex items-center justify-between gap-2">
                   <h2 className="font-label text-label-lg text-light-on-surface-variant">
                     {isUrdu ? 'ڈرون پروازیں (Sorties)' : 'Drone Sorties Logged'}
@@ -232,12 +245,17 @@ export default function DashboardPage() {
                       : `${stats.kpis.totalMissions} total spray plan${stats.kpis.totalMissions === 1 ? '' : 's'}`}
                   </span>
                 </div>
-              </article>
-            </StaggerItem>
+              </motion.article>
+            </FadeIn>
 
             {/* KPI 3: Bad-Weather Sprays Avoided */}
-            <StaggerItem className="h-full">
-              <article className="h-full bg-slate-dark text-on-slate-dark rounded-lg p-gutter-lg shadow-card flex flex-col justify-between gap-gutter-md">
+            <FadeIn delay={0.16} y={20} className="h-full">
+              <motion.article
+                whileHover={{ y: -2 }}
+                whileTap={{ scale: 0.98 }}
+                transition={{ duration: 0.2 }}
+                className="h-full bg-slate-dark text-on-slate-dark rounded-lg p-gutter-lg shadow-card flex flex-col justify-between gap-gutter-md"
+              >
                 <header className="flex items-center justify-between gap-2">
                   <h2 className="font-label text-label-lg text-dark-on-surface-variant">
                     {isUrdu ? 'خراب موسم میں روکے گئے اسپرے' : 'Bad-Weather Sprays Avoided'}
@@ -259,12 +277,17 @@ export default function DashboardPage() {
                     </span>
                   </div>
                 </div>
-              </article>
-            </StaggerItem>
+              </motion.article>
+            </FadeIn>
 
             {/* KPI 4: Total Crop Scans */}
-            <StaggerItem className="h-full">
-              <article className="h-full bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-lg shadow-card flex flex-col justify-between gap-gutter-md">
+            <FadeIn delay={0.24} y={20} className="h-full">
+              <motion.article
+                whileHover={{ y: -2 }}
+                whileTap={{ scale: 0.98 }}
+                transition={{ duration: 0.2 }}
+                className="h-full bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-lg shadow-card flex flex-col justify-between gap-gutter-md"
+              >
                 <header className="flex items-center justify-between gap-2">
                   <h2 className="font-label text-label-lg text-light-on-surface-variant">
                     {isUrdu ? 'کل فصل اسکینز' : 'Total Crop Scans'}
@@ -285,13 +308,14 @@ export default function DashboardPage() {
                       : 'Gemini 3.5 Flash Lite Vision'}
                   </span>
                 </div>
-              </article>
-            </StaggerItem>
-          </StaggerContainer>
+              </motion.article>
+            </FadeIn>
+          </section>
 
           {/* Interactive Recharts Grid */}
-          <FadeUp
-            delay={0.14}
+          <FadeIn
+            delay={0.18}
+            y={24}
             aria-label="Spray Analytics Charts"
             className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-md items-stretch"
           >
@@ -460,11 +484,12 @@ export default function DashboardPage() {
                 </Link>
               </footer>
             </article>
-          </FadeUp>
+          </FadeIn>
 
           {/* Recent Drone Sorties Table */}
-          <FadeUp
+          <FadeIn
             delay={0.22}
+            y={24}
             className="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-lg shadow-card flex flex-col gap-gutter-md"
           >
             <div
@@ -542,7 +567,7 @@ export default function DashboardPage() {
                 </table>
               </div>
             )}
-          </FadeUp>
+          </FadeIn>
         </>
       )}
     </AppShell>

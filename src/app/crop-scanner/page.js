@@ -14,9 +14,10 @@ import {
   RotateCcw,
   ShieldAlert,
 } from 'lucide-react';
-import { AnimatePresence } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
 import { AppShell } from '@/components/AppShell';
-import { FadeUp, ScanOverlay } from '@/components/MotionPrimitives';
+import { ScanOverlay } from '@/components/MotionPrimitives';
+import { FadeIn } from '@/components/MotionVisuals';
 import { useAuth } from '@/components/AuthProvider';
 import { useLanguage, getFallbackUrduScanAdvice } from '@/context/LanguageContext';
 import { CROP_TYPES } from '@/lib/constants';
@@ -454,8 +455,10 @@ export default function CropScannerPage() {
             </label>
           )}
 
-          <button
+          <motion.button
             type="button"
+            whileHover={{ y: -1 }}
+            whileTap={{ scale: 0.98 }}
             onClick={handleAnalyze}
             disabled={!compressed?.file || analyzing || compressing}
             className="w-full min-h-[48px] rounded-md bg-forest-green text-on-forest-green hover:bg-slate-dark transition-colors font-label text-label-lg inline-flex items-center justify-center gap-2 disabled:opacity-50"
@@ -474,7 +477,7 @@ export default function CropScannerPage() {
                 ? 'AI فصل اسکین چلائیں'
                 : 'Run AI Crop Stress Scan'}
             </span>
-          </button>
+          </motion.button>
         </section>
 
         {/* Right Column: AI Diagnosis, Low-Confidence Gate & Treatment Steps */}
@@ -496,7 +499,12 @@ export default function CropScannerPage() {
               </div>
             </div>
           ) : (
-            <FadeUp key={scanResult._id || 'scan-result'} className="flex flex-col gap-gutter-md">
+            <FadeIn
+              key={scanResult._id || 'scan-result'}
+              delay={0.05}
+              y={24}
+              className="flex flex-col gap-gutter-md"
+            >
               {/* Low Confidence Prompt (< 0.60) */}
               {isLowConfidence && (
                 <div className="rounded-xl bg-warning-container text-on-warning-container border-2 border-warning p-gutter-md flex items-start gap-3">
@@ -634,7 +642,7 @@ export default function CropScannerPage() {
                   </Link>
                 </div>
               </article>
-            </FadeUp>
+            </FadeIn>
           )}
         </section>
       </div>

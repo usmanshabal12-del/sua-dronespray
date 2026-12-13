@@ -26,7 +26,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { AppShell } from '@/components/AppShell';
 import { EmptyState } from '@/components/EmptyState';
 import { LanguageToggle } from '@/components/LanguageToggle';
-import { FadeUp } from '@/components/MotionPrimitives';
+import { FadeIn } from '@/components/MotionVisuals';
 import { useAuth } from '@/components/AuthProvider';
 import {
   useLanguage,
@@ -297,14 +297,16 @@ function SprayPlannerInner() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <button
+          <motion.button
             type="button"
+            whileHover={{ y: -1 }}
+            whileTap={{ scale: 0.98 }}
             onClick={openBookingModal}
             className="inline-flex items-center justify-center gap-2 min-h-[42px] px-4 rounded-md bg-slate-dark text-white hover:bg-forest-green transition-colors font-label text-label-sm shadow-sm"
           >
             <CalendarCheck className="w-4 h-4" aria-hidden="true" />
             <span>{isUrdu ? 'ڈرون اسپرے سروس بک کریں' : 'Book Drone Spray Service'}</span>
-          </button>
+          </motion.button>
           <LanguageToggle />
         </div>
       </div>
@@ -545,8 +547,10 @@ function SprayPlannerInner() {
                   ? '1 روزانہ AI کریڈٹ استعمال ہوگا • موسم 60 منٹ تک محفوظ رہتا ہے'
                   : 'Uses 1 daily AI credit • Forecast cached 60 mins on field document'}
               </span>
-              <button
+              <motion.button
                 type="submit"
+                whileHover={{ y: -1 }}
+                whileTap={{ scale: 0.98 }}
                 disabled={submitting}
                 className="inline-flex items-center justify-center gap-2 min-h-[48px] px-6 rounded-md bg-forest-green text-on-forest-green hover:bg-slate-dark transition-colors font-label text-label-lg disabled:opacity-60"
               >
@@ -564,14 +568,16 @@ function SprayPlannerInner() {
                     ? 'AI پری فلائٹ اسپرے چیک چلائیں'
                     : 'Run AI Pre-Flight Spray Check'}
                 </span>
-              </button>
+              </motion.button>
             </div>
           </form>
 
           {/* AI Result Card */}
           {mission && decisionConfig && (
-            <FadeUp
+            <FadeIn
               key={mission._id || 'spray-result'}
+              delay={0.05}
+              y={24}
               className="flex flex-col gap-gutter-lg"
               dir={isUrdu ? 'rtl' : 'ltr'}
             >
@@ -840,7 +846,7 @@ function SprayPlannerInner() {
                   </div>
                 </article>
               </div>
-            </FadeUp>
+            </FadeIn>
           )}
         </>
       )}
