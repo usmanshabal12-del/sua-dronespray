@@ -23,3 +23,10 @@
   font-family: var(--font-noto-urdu), 'Noto Nastaliq Urdu', Tahoma, sans-serif;
   line-height: 2.1;
 }
+
+.sua-hero-gradient {
+  background: linear-gradient(180deg, #94A3B8 0%, #E2E8F0 52%, #86EFAC 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
