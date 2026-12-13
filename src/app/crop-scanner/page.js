@@ -23,23 +23,24 @@ import { CROP_TYPES } from '@/lib/constants';
 
 /**
  * Compresses an uploaded image file via HTML5 Canvas:
- * - Max width 1024px (preserves aspect ratio)
- * - Encodes as JPEG <= 250KB
+ * - Scales longest dimension to max 1280px (preserves aspect ratio for portrait & landscape photos)
+ * - Encodes as JPEG starting at quality 0.82 (steps down if > 450KB for fast mobile uploads)
  */
 async function compressImageToCanvas(file) {
-  const MAX_WIDTH = 1024;
-  const MAX_BYTES = 250 * 1024;
+  const MAX_DIMENSION = 1280;
+  const TARGET_MAX_BYTES = 450 * 1024;
 
   const imgUrl = URL.createObjectURL(file);
   try {
     const img = await new Promise((resolve, reject) => {
       const el = new Image();
       el.onload = () => resolve(el);
-      el.onerror = () => reject(new Error('Could not decode image file.'));
+      el.onerror = () => reject(new Error('Could not decode image file. Please select a valid photo.'));
       el.src = imgUrl;
     });
 
-    const scale = img.width > MAX_WIDTH ? MAX_WIDTH / img.width : 1;
+    const longestSide = Math.max(img.width, img.height);
+    const scale = longestSide > MAX_DIMENSION ? MAX_DIMENSION / longestSide : 1;
     const width = Math.max(1, Math.round(img.width * scale));
     const height = Math.max(1, Math.round(img.height * scale));
 
@@ -47,17 +48,20 @@ async function compressImageToCanvas(file) {
     canvas.width = width;
     canvas.height = height;
     const ctx = canvas.getContext('2d');
+    if (!ctx) {
+      throw new Error('Browser canvas unavailable for image compression.');
+    }
     ctx.drawImage(img, 0, 0, width, height);
 
-    let quality = 0.85;
+    let quality = 0.82;
     let blob = null;
 
-    while (quality >= 0.35) {
+    while (quality >= 0.45) {
       blob = await new Promise((resolve) =>
         canvas.toBlob(resolve, 'image/jpeg', quality)
       );
-      if (blob && blob.size <= MAX_BYTES) break;
-      quality -= 0.1;
+      if (blob && blob.size <= TARGET_MAX_BYTES) break;
+      quality = Number((quality - 0.1).toFixed(2));
     }
 
     if (!blob) {
@@ -115,10 +119,19 @@ export default function CropScannerPage() {
 
   const [compressed, setCompressed] = useState(null);
   const [compressing, setCompressing] = useState(false);
+  const [isDragging, setIsDragging] = useState(false);
   const [analyzing, setAnalyzing] = useState(false);
   const [error, setError] = useState('');
   const [scanResult, setScanResult] = useState(null);
   const [feedbackSaving, setFeedbackSaving] = useState(false);
+
+  useEffect(() => {
+    return () => {
+      if (compressed?.previewUrl) {
+        URL.revokeObjectURL(compressed.previewUrl);
+      }
+    };
+  }, [compressed?.previewUrl]);
 
   useEffect(() => {
     if (!user) return;
@@ -135,8 +148,7 @@ export default function CropScannerPage() {
       .catch(() => {});
   }, [user]);
 
-  async function handleFileSelect(e) {
-    const rawFile = e.target.files?.[0];
+  async function processSelectedFile(rawFile) {
     if (!rawFile) return;
 
     setError('');
@@ -144,16 +156,48 @@ export default function CropScannerPage() {
     setCompressing(true);
 
     try {
-      if (!rawFile.type.startsWith('image/')) {
+      const hasImageMime = rawFile.type && rawFile.type.startsWith('image/');
+      const hasImageExt = /\.(jpe?g|png|webp|heic|heif|gif|bmp)$/i.test(rawFile.name || '');
+      if (!hasImageMime && !hasImageExt) {
         throw new Error('Please choose a valid leaf or crop image (JPG, PNG, WEBP).');
       }
       const processed = await compressImageToCanvas(rawFile);
-      setCompressed(processed);
+      setCompressed((prev) => {
+        if (prev?.previewUrl) URL.revokeObjectURL(prev.previewUrl);
+        return processed;
+      });
     } catch (err) {
       setError(err.message || 'Image compression failed');
     } finally {
       setCompressing(false);
     }
+  }
+
+  async function handleFileSelect(e) {
+    const rawFile = e.target.files?.[0];
+    // Reset input value so re-selecting the same photo always triggers onChange
+    e.target.value = '';
+    await processSelectedFile(rawFile);
+  }
+
+  function handleDragOver(e) {
+    e.preventDefault();
+    e.stopPropagation();
+    if (!isDragging) setIsDragging(true);
+  }
+
+  function handleDragLeave(e) {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsDragging(false);
+  }
+
+  async function handleDrop(e) {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsDragging(false);
+    const droppedFile = e.dataTransfer?.files?.[0];
+    await processSelectedFile(droppedFile);
   }
 
   async function handleAnalyze() {
@@ -347,7 +391,7 @@ export default function CropScannerPage() {
               </div>
               <div className="flex items-center justify-between text-label-sm text-light-outline font-mono tabular-nums">
                 <span dir="ltr">
-                  {compressed.originalKb} KB → {compressed.compressedKb} KB (≤250 KB)
+                  {compressed.originalKb} KB → {compressed.compressedKb} KB (max 1280px)
                 </span>
                 <button
                   type="button"
@@ -360,14 +404,25 @@ export default function CropScannerPage() {
               </div>
             </div>
           ) : (
-            <label className="border-2 border-dashed border-light-outline-variant hover:border-forest-green rounded-lg p-gutter-xl bg-light-surface-container-low flex flex-col items-center justify-center text-center gap-gutter-sm cursor-pointer transition-colors min-h-[220px]">
+            <label
+              htmlFor="leaf-photo-input"
+              onDragEnter={handleDragOver}
+              onDragOver={handleDragOver}
+              onDragLeave={handleDragLeave}
+              onDrop={handleDrop}
+              className={`relative border-2 border-dashed rounded-lg p-gutter-xl flex flex-col items-center justify-center text-center gap-gutter-sm cursor-pointer transition-colors min-h-[220px] select-none ${
+                isDragging
+                  ? 'border-forest-green bg-success-container/30'
+                  : 'border-light-outline-variant hover:border-forest-green bg-light-surface-container-low'
+              }`}
+            >
               <input
+                id="leaf-photo-input"
                 ref={fileInputRef}
                 type="file"
-                accept="image/jpeg,image/png,image/webp"
-                capture="environment"
+                accept="image/*"
                 onChange={handleFileSelect}
-                className="hidden"
+                className="sr-only"
               />
               <div className="w-14 h-14 rounded-full bg-light-primary-container text-forest-green flex items-center justify-center">
                 {compressing ? (
@@ -382,14 +437,18 @@ export default function CropScannerPage() {
                     ? isUrdu
                       ? 'تصویر کمپریس ہو رہی ہے...'
                       : 'Compressing via HTML5 Canvas...'
+                    : isDragging
+                    ? isUrdu
+                      ? 'تصویر یہاں چھوڑیں'
+                      : 'Drop Leaf Photo Here'
                     : isUrdu
-                    ? 'پتے کی تصویر اپ لوڈ یا کیپچر کریں'
+                    ? 'گیلری، کیمرہ یا فائل سے پتے کی تصویر منتخب کریں'
                     : 'Upload or Capture Leaf Photo'}
                 </span>
                 <span className="font-body text-body-md text-light-on-surface-variant">
                   {isUrdu
-                    ? 'دن کی صاف روشنی میں پتے کی قریبی تصویر (خودکار ≤250 KB)'
-                    : 'Auto-compressed to max 1024px & ≤250 KB JPEG • Clear daylight close-up'}
+                    ? 'گیلری سے منتخب کریں یا نئی تصویر کھینچیں • خودکار کمپریشن (max 1280px)'
+                    : 'Tap for Gallery, Camera, or Files • Drag & drop on desktop • Auto-compressed (max 1280px JPEG)'}
                 </span>
               </div>
             </label>
