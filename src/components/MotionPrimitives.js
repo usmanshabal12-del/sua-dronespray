@@ -30,7 +30,7 @@ export function FadeUp({
       <motion.div
         initial={{ opacity: 0, y }}
         whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.15 }}
+        viewport={{ once: true, amount: 0.05 }}
         transition={transition}
         style={{ willChange: 'transform, opacity' }}
         className={className}
@@ -89,7 +89,7 @@ export function StaggerContainer({
         variants={variants}
         initial="hidden"
         whileInView="visible"
-        viewport={{ once: true, amount: 0.12 }}
+        viewport={{ once: true, amount: 0.05 }}
         className={className}
         {...rest}
       >

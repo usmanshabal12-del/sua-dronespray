@@ -382,15 +382,15 @@ function StickyModuleCard({ mod, index, total, progress, isUrdu, isSignedIn }) {
   const targetHref = isSignedIn ? mod.href : `/login?next=${encodeURIComponent(mod.href)}`;
 
   return (
-    <div className="min-h-[75vh] sm:h-[85vh] flex items-center justify-center sticky top-16 sm:top-24 md:top-28">
+    <div className="min-h-[72svh] sm:h-[85vh] flex items-center justify-center sticky top-14 sm:top-24 md:top-28">
       <motion.article
         style={{
           scale: prefersReduced ? 1 : scale,
-          top: `${index * 24}px`,
+          top: `${index * 20}px`,
           willChange: 'transform',
         }}
         dir={isUrdu ? 'rtl' : 'ltr'}
-        className="relative w-full max-w-6xl rounded-[32px] sm:rounded-[44px] md:rounded-[56px] border-2 border-[#D7E2EA]/35 bg-[#0F172A] p-5 sm:p-7 md:p-9 shadow-[0_24px_60px_rgba(0,0,0,0.55)] flex flex-col gap-6"
+        className="relative w-full max-w-6xl rounded-[28px] sm:rounded-[44px] md:rounded-[56px] border-2 border-[#D7E2EA]/35 bg-[#0F172A] p-4 sm:p-7 md:p-9 shadow-[0_24px_60px_rgba(0,0,0,0.55)] flex flex-col gap-5 sm:gap-6"
       >
         {/* Top Row: Number, Category, Title & Outline Button */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-white/10 pb-5">
@@ -548,11 +548,11 @@ export function LandingShowcase() {
     'پاکستانی زراعت کے لیے تیار کردہ SUA ڈرون اسپرے AI اگلے 48 گھنٹوں کے مقامی موسم، خودکار ٹینک مکس حساب، کیڑے مار دوا کی مزاحمت کی جانچ اور جیمنی AI پتوں کی تشخیص کو یکجا کرتا ہے تاکہ ہر ڈرون پرواز محفوظ اور کم لاگت ہو۔';
 
   return (
-    <div style={{ overflowX: 'clip' }} className="min-h-screen flex flex-col bg-[#0F172A] text-[#D7E2EA]">
+    <div className="overflow-x-clip-safe min-h-screen flex flex-col bg-[#0F172A] text-[#D7E2EA]">
       {/* ===============================================================
           1. HERO SECTION
           =============================================================== */}
-      <section className="min-h-screen flex flex-col justify-between relative bg-[#0F172A] overflow-x-clip">
+      <section className="min-h-[100svh] flex flex-col justify-between relative bg-[#0F172A] overflow-x-clip-safe">
         {/* Top Navigation Bar */}
         <FadeIn
           as="header"

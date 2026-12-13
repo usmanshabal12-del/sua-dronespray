@@ -30,3 +30,8 @@
   background-clip: text;
   -webkit-text-fill-color: transparent;
 }
+
+.overflow-x-clip-safe {
+  overflow-x: hidden;
+  overflow-x: clip;
+}

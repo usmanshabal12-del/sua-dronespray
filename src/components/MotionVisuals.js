@@ -32,7 +32,7 @@ export function FadeIn({
     <MotionTag
       initial={{ opacity: 0, x, y }}
       whileInView={{ opacity: 1, x: 0, y: 0 }}
-      viewport={{ once: true, margin: '50px', amount: 0 }}
+      viewport={{ once: true, amount: 0.05 }}
       transition={{ duration, delay, ease: SMOOTH_EASE }}
       style={{ willChange: 'transform, opacity' }}
       className={className}
@@ -135,7 +135,7 @@ export function AnimatedText({ text, isUrdu = false, className = '' }) {
 
   const { scrollYProgress } = useScroll({
     target: containerRef,
-    offset: ['start 0.8', 'end 0.2'],
+    offset: ['start 0.85', 'end 0.35'],
   });
 
   if (prefersReduced) {
