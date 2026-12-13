@@ -259,33 +259,39 @@ function MarqueeTile({ item, isUrdu }) {
   const Icon = item.icon;
   return (
     <div
-      className={`w-[300px] sm:w-[400px] md:w-[420px] h-[200px] sm:h-[250px] md:h-[270px] shrink-0 rounded-2xl border border-emerald-400/20 bg-gradient-to-br ${item.accent} p-5 sm:p-6 flex flex-col justify-between relative overflow-hidden shadow-lg`}
+      className={`w-[155px] sm:w-[230px] md:w-[270px] lg:w-[320px] min-h-[105px] sm:min-h-[145px] md:min-h-[175px] shrink-0 rounded-xl sm:rounded-2xl border border-emerald-400/20 bg-gradient-to-br ${item.accent} p-3 sm:p-5 flex flex-col justify-between gap-2 relative overflow-hidden shadow-lg`}
     >
       {/* Subtle radar grid accent */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -right-10 -bottom-10 w-44 h-44 rounded-full border border-emerald-400/15"
+        className="pointer-events-none absolute -right-8 -bottom-8 sm:-right-10 sm:-bottom-10 w-24 h-24 sm:w-40 sm:h-40 rounded-full border border-emerald-400/15"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -right-2 -bottom-2 w-28 h-28 rounded-full border border-emerald-400/20"
+        className="pointer-events-none absolute -right-2 -bottom-2 w-14 h-14 sm:w-24 sm:h-24 rounded-full border border-emerald-400/20"
       />
 
-      <div dir={isUrdu ? 'rtl' : 'ltr'} className="flex items-center justify-between gap-2 relative z-10">
-        <span className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-emerald-300">
-          <Icon className="w-4 h-4" aria-hidden="true" />
-          <span>{isUrdu ? item.tagUr : item.tag}</span>
+      <div dir={isUrdu ? 'rtl' : 'ltr'} className="flex items-center justify-between gap-1 sm:gap-2 relative z-10 min-w-0">
+        <span className="inline-flex items-center gap-1 sm:gap-1.5 text-[9px] sm:text-[11px] font-mono uppercase tracking-wider text-emerald-300 min-w-0">
+          <Icon className="w-3 h-3 sm:w-4 sm:h-4 shrink-0" aria-hidden="true" />
+          <span className="truncate">{isUrdu ? item.tagUr : item.tag}</span>
         </span>
-        <span className="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-[#1B5E20]/80 text-emerald-100 border border-emerald-400/40">
+        <span className="px-1.5 sm:px-2.5 py-0.5 rounded-full text-[9px] sm:text-[11px] font-mono font-semibold bg-[#1B5E20]/80 text-emerald-100 border border-emerald-400/40 shrink-0 leading-tight">
           {item.badge}
         </span>
       </div>
 
-      <div dir={isUrdu ? 'rtl' : 'ltr'} className="relative z-10 flex flex-col gap-1.5">
-        <p dir="ltr" className="font-headline text-3xl sm:text-4xl font-extrabold text-white tracking-tight tabular-nums">
+      <div dir={isUrdu ? 'rtl' : 'ltr'} className="relative z-10 flex flex-col gap-0.5 sm:gap-1">
+        <p dir="ltr" className="font-headline text-base sm:text-2xl md:text-3xl font-extrabold text-white tracking-tight tabular-nums leading-tight truncate">
           {item.metric}
         </p>
-        <p className={isUrdu ? 'urdu-text text-base text-[#D7E2EA]' : 'font-body text-sm sm:text-base text-[#D7E2EA]/85'}>
+        <p
+          className={
+            isUrdu
+              ? 'urdu-text text-xs sm:text-sm text-[#D7E2EA] leading-snug'
+              : 'font-body text-[11px] sm:text-xs md:text-sm text-[#D7E2EA]/85 leading-snug line-clamp-2'
+          }
+        >
           {isUrdu ? item.titleUr : item.title}
         </p>
       </div>
@@ -308,7 +314,7 @@ function MarqueeSection({ isUrdu }) {
       if (!el) return;
       const rect = el.getBoundingClientRect();
       const sectionTop = window.scrollY + rect.top;
-      const next = (window.scrollY - sectionTop + window.innerHeight) * 0.3;
+      const next = (window.scrollY - sectionTop + window.innerHeight) * 0.28;
       setOffset(next);
     }
 
@@ -328,24 +334,24 @@ function MarqueeSection({ isUrdu }) {
     };
   }, [prefersReduced]);
 
-  const row1Items = [...MARQUEE_ROW_1, ...MARQUEE_ROW_1, ...MARQUEE_ROW_1];
-  const row2Items = [...MARQUEE_ROW_2, ...MARQUEE_ROW_2, ...MARQUEE_ROW_2];
+  const row1Items = [...MARQUEE_ROW_1, ...MARQUEE_ROW_1, ...MARQUEE_ROW_1, ...MARQUEE_ROW_1];
+  const row2Items = [...MARQUEE_ROW_2, ...MARQUEE_ROW_2, ...MARQUEE_ROW_2, ...MARQUEE_ROW_2];
 
   return (
     <section
       ref={sectionRef}
       dir="ltr"
       aria-label="Live Precision Telemetry Showcase"
-      className="bg-[#0F172A] pt-16 sm:pt-24 md:pt-28 pb-10 overflow-hidden"
+      className="w-full max-w-full bg-[#0F172A] pt-12 sm:pt-20 md:pt-24 pb-8 sm:pb-10 overflow-x-clip-safe"
     >
-      <div className="flex flex-col gap-3">
+      <div className="flex flex-col gap-2.5 sm:gap-4">
         {/* Row 1: moves RIGHT on scroll */}
         <div
           style={{
-            transform: prefersReduced ? 'none' : `translate3d(${offset - 360}px, 0, 0)`,
+            transform: prefersReduced ? 'none' : `translate3d(${offset - 340}px, 0, 0)`,
             willChange: 'transform',
           }}
-          className="flex items-stretch gap-3 -ml-[260px]"
+          className="flex items-stretch gap-2.5 sm:gap-4 -ml-[200px] sm:-ml-[260px]"
         >
           {row1Items.map((item, idx) => (
             <MarqueeTile key={`r1-${idx}`} item={item} isUrdu={isUrdu} />
@@ -355,10 +361,10 @@ function MarqueeSection({ isUrdu }) {
         {/* Row 2: moves LEFT on scroll */}
         <div
           style={{
-            transform: prefersReduced ? 'none' : `translate3d(${-(offset - 220)}px, 0, 0)`,
+            transform: prefersReduced ? 'none' : `translate3d(${-(offset - 200)}px, 0, 0)`,
             willChange: 'transform',
           }}
-          className="flex items-stretch gap-3 -ml-[120px]"
+          className="flex items-stretch gap-2.5 sm:gap-4 -ml-[80px] sm:-ml-[120px]"
         >
           {row2Items.map((item, idx) => (
             <MarqueeTile key={`r2-${idx}`} item={item} isUrdu={isUrdu} />
