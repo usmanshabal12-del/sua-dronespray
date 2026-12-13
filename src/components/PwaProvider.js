@@ -13,12 +13,65 @@ export function PwaProvider({ children }) {
   useEffect(() => {
     if (typeof window === 'undefined') return;
 
+    let swRegistration = null;
+    let reloading = false;
+    const hadController =
+      'serviceWorker' in navigator && Boolean(navigator.serviceWorker.controller);
+
+    function handleControllerChange() {
+      // Only reload when an updated SW replaces a previously active SW (not first install)
+      if (!hadController || reloading) return;
+      reloading = true;
+      window.location.reload();
+    }
+
+    function checkForSwUpdate() {
+      if (swRegistration) {
+        swRegistration.update().catch(() => {});
+      }
+    }
+
+    function handleVisibilityChange() {
+      if (document.visibilityState === 'visible') {
+        checkForSwUpdate();
+      }
+    }
+
     if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.addEventListener('controllerchange', handleControllerChange);
+
       navigator.serviceWorker
-        .register('/sw.js', { scope: '/' })
+        .register('/sw.js', { scope: '/', updateViaCache: 'none' })
+        .then((registration) => {
+          swRegistration = registration;
+
+          // Prompt any waiting worker to activate immediately
+          if (registration.waiting) {
+            registration.waiting.postMessage({ type: 'SKIP_WAITING' });
+          }
+
+          registration.addEventListener('updatefound', () => {
+            const installing = registration.installing;
+            if (!installing) return;
+            installing.addEventListener('statechange', () => {
+              if (
+                installing.state === 'installed' &&
+                navigator.serviceWorker.controller
+              ) {
+                installing.postMessage({ type: 'SKIP_WAITING' });
+              }
+            });
+          });
+
+          // Check immediately on page load for newer Vercel deployments
+          registration.update().catch(() => {});
+        })
         .catch((err) => {
           console.warn('Service worker registration skipped:', err?.message || err);
         });
+
+      document.addEventListener('visibilitychange', handleVisibilityChange);
+      window.addEventListener('focus', checkForSwUpdate);
     }
 
     function handleBeforeInstallPrompt(event) {
@@ -34,6 +87,11 @@ export function PwaProvider({ children }) {
     window.addEventListener('appinstalled', handleAppInstalled);
 
     return () => {
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.removeEventListener('controllerchange', handleControllerChange);
+        document.removeEventListener('visibilitychange', handleVisibilityChange);
+        window.removeEventListener('focus', checkForSwUpdate);
+      }
       window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
       window.removeEventListener('appinstalled', handleAppInstalled);
     };
