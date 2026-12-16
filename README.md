@@ -35,7 +35,7 @@
   - Uploads images to **Cloudinary** and runs **Google Gemini multimodal vision + `zod` schema** diagnostics (`issueName`, `confidence`, `severity`, `sprayStrategy`, `treatmentSteps`, `urduAdvice`).
   - Automatic low-confidence prompt when `confidence < 0.60`, plus Yes/No accuracy feedback (`wasAccurate`).
 - **On-Demand Drone Spray Booking & Admin Dispatch:** Schedule certified drone spray sorties directly from validated spray plans with end-to-end admin approval and audit logs.
-- **Per-User Daily AI Rate Limit:** Strictly enforces **15 combined AI calls/day** (Spray Plans + Crop Scans) counted directly from MongoDB.
+- **Per-User Daily AI Rate Limit:** Enforces **15 combined AI calls/day** (Spray Plans + Crop Scans) counted directly from MongoDB.
 - **Operations Dashboard (`/dashboard`):** KPI cards (Total Acres Covered, Drone Sorties Logged, Bad-Weather Sprays Avoided, Total Scans) and interactive **Recharts** visualizations.
 - **Mission & Scan History (`/history`):** Paginated, searchable, filterable history with one-click mission status updates (`completed` / `cancelled`).
 - **Instant Evaluator Demo Seed (`/api/seed`):** Seeds `evaluator@sua.pk` / `Test1234!` with Punjab fields, spray missions, and crop scans.
