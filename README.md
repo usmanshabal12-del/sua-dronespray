@@ -1,26 +1,60 @@
 # SUA — DroneSpray AI
 
-**SUA — DroneSpray AI** is a full-stack precision agriculture platform built with **Next.js (App Router, JavaScript, Tailwind CSS)**, **MongoDB Atlas**, **OpenWeatherMap**, **Cloudinary**, and **Google Gemini (`@google/genai`)**. It helps agricultural drone operators make drift-free pre-flight spray decisions, calculate exact tank mixes and sorties, prevent pesticide resistance, and diagnose crop stress from leaf photos in both **English** and **اردو (Urdu)**.
+**SUA — DroneSpray AI** is an installable, bilingual (**English** and **اردو / Urdu RTL**) precision agriculture Progressive Web Application (PWA) built with **Next.js (App Router, JavaScript, Tailwind CSS, Framer Motion)**, **MongoDB Atlas**, **OpenWeatherMap**, **Cloudinary**, **Google OAuth 2.0**, and **Google Gemini (`@google/genai`)**. It helps agricultural drone operators and farmers make drift-free pre-flight spray decisions, calculate exact tank mixes and sorties, prevent pesticide resistance, diagnose crop stress from leaf photos, and book certified drone sorties.
+
+---
+
+## Live Links & Submission Assets
+
+- **Live Deployed App:** [https://sua-dronespray.vercel.app](https://sua-dronespray.vercel.app)
+- **Narrated Video Walkthrough & Submission Folder:** [Google Drive Archive (`SUA-DroneSpray-Demo.mp4` & Report)](https://drive.google.com/drive/folders/1kICs14hm-SvTRQVRrxYFeEfXsKpxOMwO?usp=sharing)
+
+---
+
+## Author & Course Details
+
+- **Student Name:** Muhammad Usman
+- **SAP ID:** `70177852`
+- **Program:** BS Robotics & Artificial Intelligence (BSRAI — Section A)
+- **Department:** Department of Intelligent Systems, The University of Lahore
 
 ---
 
 ## Key Features
 
-- **Field-Ready UI (360px Mobile to Desktop):** High-contrast sun-readable design anchored in forest green (`#15803D`), deep slate (`#0F172A`), and crisp white (`#FFFFFF`) cards with `tabular-nums` telemetry, loading skeletons, clear empty states, and an agricultural advisory disclaimer.
-- **Secure Custom Authentication:** `bcryptjs` password hashing + `jose` HS256 JWT stored in an `httpOnly` cookie (`sua_token`) with strict per-user `userId` ownership enforced on every database query.
+- **5-Section Animated Showcase & Bilingual EN / اردو RTL UI:** Responsive landing showcase powered by Framer Motion with full right-to-left (RTL) Nastaliq Urdu support and high-contrast, field-readable telemetry (`tabular-nums`).
+- **Installable Offline-Capable PWA:** Network-first service worker (`sw.js`) with automatic client cache updates (`skipWaiting` / `clients.claim`) for seamless mobile installation on iOS and Android.
+- **Dual Authentication (Custom JWT + Google OAuth 2.0):** `bcryptjs` password hashing + `jose` HS256 JWT stored in an `httpOnly` cookie (`sua_token`) alongside Google OAuth 2.0 sign-in and role-based Farmer/Admin access.
 - **Fields & Drone Fleet CRUD (`/fields`):** Manage farm blocks, crops, growth stages, acreage, GPS coordinates (with one-click Pakistan city presets), and drone tank capacities.
 - **Pre-Flight Spray Decision Maker (`/spray-planner`):**
   - Fetches 48-hour forecast from OpenWeatherMap and caches it on the MongoDB `Field` document for **60 minutes**.
   - Inspects the field's last 3 `SprayMission` records to trigger pesticide resistance / active-ingredient rotation warnings.
-  - Calls Google Gemini (`maxOutputTokens: 800`, strict `zod` schema validation) to return `GO` / `WAIT` / `NO_GO`, optimal windows, drift/wash-off risks, exact tank-mix sorties, and bilingual **English / اردو** summaries.
+  - Evaluates wind speed, gusts, precipitation probability, and temperature to return `GO` / `WAIT` / `NO_GO`, optimal windows, drift/wash-off risks, exact tank-mix sorties, and bilingual **English / اردو** summaries.
 - **Crop Stress Vision Scanner (`/crop-scanner`):**
-  - Client-side **HTML5 Canvas compression** (max width `1024px`, JPEG `<= 250KB`) before upload; strict server MIME type and `< 2MB` validation.
-  - Uploads images to **Cloudinary** and runs **`gemini-3.5-flash-lite` vision + `zod` schema** diagnostics (`issueName`, `confidence`, `severity`, `sprayStrategy`, `treatmentSteps`, `urduAdvice`).
+  - Client-side **HTML5 Canvas compression** before upload; strict server MIME type and size validation.
+  - Uploads images to **Cloudinary** and runs **Google Gemini multimodal vision + `zod` schema** diagnostics (`issueName`, `confidence`, `severity`, `sprayStrategy`, `treatmentSteps`, `urduAdvice`).
   - Automatic low-confidence prompt when `confidence < 0.60`, plus Yes/No accuracy feedback (`wasAccurate`).
+- **On-Demand Drone Spray Booking & Admin Dispatch:** Schedule certified drone spray sorties directly from validated spray plans with end-to-end admin approval and audit logs.
 - **Per-User Daily AI Rate Limit:** Strictly enforces **15 combined AI calls/day** (Spray Plans + Crop Scans) counted directly from MongoDB.
 - **Operations Dashboard (`/dashboard`):** KPI cards (Total Acres Covered, Drone Sorties Logged, Bad-Weather Sprays Avoided, Total Scans) and interactive **Recharts** visualizations.
 - **Mission & Scan History (`/history`):** Paginated, searchable, filterable history with one-click mission status updates (`completed` / `cancelled`).
-- **Instant Evaluator Demo Seed (`/api/seed`):** Seeds `evaluator@sua.pk` / `Test1234!` with 3 Punjab fields, 4 spray missions, and 3 crop scans.
+- **Instant Evaluator Demo Seed (`/api/seed`):** Seeds `evaluator@sua.pk` / `Test1234!` with Punjab fields, spray missions, and crop scans.
+
+---
+
+## Application Screenshots
+
+| Landing Showcase (English) | Bilingual Nastaliq Urdu RTL |
+| :---: | :---: |
+| ![Landing Showcase](submission-assets/screenshots/01-landing.png) | ![Urdu RTL Interface](submission-assets/screenshots/02-urdu-rtl.png) |
+
+| Operations Dashboard | Pre-Flight Spray Planner (`GO / WAIT / NO-GO`) |
+| :---: | :---: |
+| ![Operations Dashboard](submission-assets/screenshots/03-dashboard.png) | ![Spray Planner](submission-assets/screenshots/04-spray-planner.png) |
+
+| Crop Stress Vision Scanner (Gemini AI + Urdu NLG) | On-Demand Drone Spray Booking |
+| :---: | :---: |
+| ![Vision Scanner](submission-assets/screenshots/05-vision-scanner.png) | ![Drone Spray Booking](submission-assets/screenshots/06-booking.png) |
 
 ---
 
@@ -32,45 +66,10 @@
 - Google Gemini API key (`GEMINI_API_KEY`)
 - OpenWeatherMap API key (`OPENWEATHER_API_KEY`)
 - Cloudinary account (`CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`)
+- Google Cloud OAuth 2.0 credentials (`GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`)
 
 ### 2. Environment Configuration
 Copy `.env.example` to `.env.local` and fill in your credentials (never commit `.env.local` — `.env*` is excluded in `.gitignore`):
 
 ```bash
 cp .env.example .env.local
-```
-
-Required variables (see `.env.example`):
-
-| Variable | Description |
-| --- | --- |
-| `MONGODB_URI` | MongoDB Atlas connection string |
-| `JWT_SECRET` | Random secret (minimum 16+ characters) used to sign `sua_token` JWTs |
-| `GEMINI_API_KEY` | Google AI Studio / Gemini API key |
-| `GEMINI_MODEL` | Gemini model ID (default: `gemini-3.5-flash-lite`) |
-| `OPENWEATHER_API_KEY` | OpenWeatherMap 5-day/3-hour forecast API key |
-| `CLOUDINARY_CLOUD_NAME` | Cloudinary cloud name |
-| `CLOUDINARY_API_KEY` | Cloudinary API key |
-| `CLOUDINARY_API_SECRET` | Cloudinary API secret |
-
-### 3. Install & Run Locally
-
-```bash
-npm install
-npm run dev
-```
-
-Open [http://localhost:3000](http://localhost:3000).
-
-### 4. Instant Demo Testing
-Click **Launch Instant Demo** on the Landing Page (or call `POST /api/seed` and sign in at `/login` with):
-- **Email:** `evaluator@sua.pk`
-- **Password:** `Test1234!`
-
----
-
-## Documentation
-
-See [`docs/DESIGN.md`](docs/DESIGN.md) for full architecture diagrams, Mongoose schemas, AI pipeline validation contracts, and REST API documentation.
-
-> **Agricultural Advisory Disclaimer:** SUA — DroneSpray AI provides AI-assisted guidance for informational support only. Always verify registered pesticide labels, live on-field wind gusts, and local aviation regulations before operating spray drones.
