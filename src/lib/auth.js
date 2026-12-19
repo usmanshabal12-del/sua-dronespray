@@ -2,7 +2,7 @@ import { SignJWT, jwtVerify } from 'jose';
 import { cookies } from 'next/headers';
 
 export const AUTH_COOKIE_NAME = 'sua_token';
-export const ADMIN_EMAIL = 'usmanshabal12@gmail.com';
+export const ADMIN_EMAIL = 'musmanshabal@gmail.com';
 const JWT_EXPIRES_IN = '7d';
 
 export function resolveUserRole(email, dbRole = 'user') {

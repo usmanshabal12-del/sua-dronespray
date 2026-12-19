@@ -34,7 +34,7 @@ export default function AdminPage() {
     if (!loading && user) {
       const isAdmin =
         user.role === 'admin' ||
-        String(user.email || '').toLowerCase() === 'usmanshabal12@gmail.com';
+        String(user.email || '').toLowerCase() === 'musmanshabal@gmail.com';
       if (!isAdmin) {
         router.replace('/dashboard');
         return;

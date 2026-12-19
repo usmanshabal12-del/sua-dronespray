@@ -37,7 +37,7 @@ export function AppShell({ children, requireAuth = true }) {
 
   const isAdmin =
     user?.role === 'admin' ||
-    String(user?.email || '').toLowerCase() === 'usmanshabal12@gmail.com';
+    String(user?.email || '').toLowerCase() === 'musmanshabal@gmail.com';
 
   const navItems = isAdmin
     ? [
